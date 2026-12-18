@@ -2,6 +2,7 @@ import express from "express";
 import protect, { requireRole } from "../middleware/authMiddleware.js";
 
 import {
+  suggestText,
   saveResume,
   getResume,
   updateResume,
@@ -11,44 +12,7 @@ import {
 const router = express.Router();
 router.use(protect, requireRole("student"));
 
-/*
-====================================
-Create Resume
-====================================
-*/
-router.post(
-  "/",
-  saveResume
-);
-
-/*
-====================================
-Get Resume
-====================================
-*/
-router.get(
-  "/",
-  getResume
-);
-
-/*
-====================================
-Update Resume
-====================================
-*/
-router.put(
-  "/",
-  updateResume
-);
-
-/*
-====================================
-Delete Resume
-====================================
-*/
-router.delete(
-  "/",
-  deleteResume
-);
+router.post("/suggest", suggestText);
+router.route("/").post(saveResume).get(getResume).put(updateResume).delete(deleteResume);
 
 export default router;

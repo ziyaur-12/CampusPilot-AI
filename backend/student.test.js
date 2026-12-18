@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import User from "./models/User.js";
 import Resume from "./models/Resume.js";
+import builder from "./routes/resumeBuilderRoutes.js";
 import student from "./routes/studentRoutes.js";
 import token from "./utils/generateToken.js";
 import { progress } from "./controllers/studentController.js";
@@ -30,6 +31,7 @@ test("student profile and dashboard with local MongoDB", {
   });
   const app = express();
   app.use(express.json(), cookieParser(), student);
+  app.use("/builder", builder);
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
@@ -42,6 +44,21 @@ test("student profile and dashboard with local MongoDB", {
   });
   assert.equal((await request(recruiter, "/profile")).status, 403);
   assert.equal((await request(recruiter, "/dashboard")).status, 403);
+  await t.test("draft save, edit, reload and ownership", async () => {
+    const path = "/builder";
+    assert.equal((await request(recruiter, path)).status, 403);
+    assert.equal((await request(one, path, { template: "unknown" })).status, 400);
+    const draft = { template: "classic", personal: { fullName: "Draft" },
+      achievements: [{ description: "Won contest" }], skills: ["Java"] };
+    const first = await (await request(one, path, draft)).json();
+    assert.equal(first.resume.personal.fullName, "Draft");
+    assert.equal((await request(one, path, { summary: "Updated" })).status, 200);
+    const latest = (await (await request(one, path)).json()).resume;
+    assert.equal(first.resume._id, latest._id);
+    assert.equal(latest.summary, "Updated");
+    assert.equal(latest.achievements[0].description, "Won contest");
+    assert.equal((await (await request(two, path)).json()).resume, null);
+  });
   const data = { fullName: "Student One", avatar: "", location: "", phone: "",
     goal: "Engineer", bio: "Student", technical: ["JS"], soft: ["Teamwork"],
     github: "https://github.com/example", linkedin: "", portfolio: "",

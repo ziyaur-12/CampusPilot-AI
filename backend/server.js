@@ -25,6 +25,7 @@ app.use(
   })
 );
 app.use("/api/student/profile", express.json({ limit: "192kb" }));
+app.use("/api/resume-builder", express.json({ limit: "512kb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

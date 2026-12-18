@@ -68,6 +68,13 @@ test("account and resume access", async t => {
     }
     assert.equal(lookup.mock.callCount(), 2);
   });
+  await t.test("writing prompts require facts and reject unsupported tasks", async () => {
+    const path = "/builder/suggest";
+    assert.equal((await request(path, { kind: "summary", resume: {} })).status, 400);
+    assert.equal((await request(path, { kind: "other", resume: { summary: "demo" } })).status, 400);
+    delete process.env.GROQ_API_KEY;
+    assert.equal((await request(path, { kind: "project", resume: { projects: [{ title: "Demo" }] } })).status, 503);
+  });
   await t.test("builder always keeps ownership server-side", async () => {
     const create = t.mock.method(ResumeBuilder, "create", async data => data);
     const update = t.mock.method(ResumeBuilder, "findOneAndUpdate", async () => ({}));

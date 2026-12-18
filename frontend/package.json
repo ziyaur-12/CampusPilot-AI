@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
@@ -21,6 +22,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "lucide-react": "^1.28.0",
+    "pdfmake": "^0.3.16",
     "react-hook-form": "^7.83.0",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.18.2",

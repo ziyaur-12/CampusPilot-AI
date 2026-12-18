@@ -66,6 +66,8 @@ const resumeBuilderSchema = new mongoose.Schema(
       },
     ],
 
+    achievements: [{ description: String }],
+
     template: {
       type: String,
       default: "modern",
@@ -75,6 +77,8 @@ const resumeBuilderSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+resumeBuilderSchema.index({ user: 1, updatedAt: -1 });
 
 export default mongoose.model(
   "ResumeBuilder",

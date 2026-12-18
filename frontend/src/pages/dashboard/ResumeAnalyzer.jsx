@@ -1,9 +1,11 @@
+import { useLocation } from "react-router-dom";
 import { useState } from "react";
 import ResumeUploadCard from "../../components/dashboard/ResumeUploadCard";
 import JobDescriptionCard from "../../components/dashboard/JobDescriptionCard";
 
 function ResumeAnalyzer() {
-  const [uploadedResume, setUploadedResume] = useState(null);
+  const initialResume = useLocation().state?.resume || null;
+  const [uploadedResume, setUploadedResume] = useState(initialResume);
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -20,11 +22,13 @@ function ResumeAnalyzer() {
 
      {/* Resume Upload */}
      <ResumeUploadCard
+  initialResume={initialResume}
   onResumeUploaded={setUploadedResume}
 />
 
      {/* Job Description Match */}
      <JobDescriptionCard
+  key={uploadedResume?._id}
   uploadedResume={uploadedResume}
 />
     </div>

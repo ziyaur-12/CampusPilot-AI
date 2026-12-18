@@ -5,9 +5,9 @@ import {
 import { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 
-function ResumeUploadCard({ onResumeUploaded, onRefresh }) {
+function ResumeUploadCard({ onResumeUploaded, onRefresh, initialResume = null }) {
   const [file, setFile] = useState(null);
-  const [uploadedResume, setUploadedResume] = useState(null);
+  const [uploadedResume, setUploadedResume] = useState(initialResume);
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(false);
 

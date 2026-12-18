@@ -1,8 +1,8 @@
 # CampusPilot AI
 
-CampusPilot AI helps students prepare for placements. Students can build a profile, upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can register and sign in. Job posting and applications are planned.
+CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can register and sign in. Job posting and applications are planned.
 
-**Phase 2 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 3 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -13,7 +13,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
-| Resume builder | Basic form and live preview. Draft API routes exist. Connecting the form to saved drafts and exporting PDFs are planned for Phase 3. |
+| Resume builder | Profile import, autosave, Groq writing suggestions, live preview, three single-column templates and searchable PDF download. |
 
 ## Quick start
 
@@ -72,6 +72,16 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). C
 
 **Data handling** — The backend saves uploaded files in `backend/uploads/` and stores resume metadata and results in MongoDB. AI requests send extracted resume text and, for matching, the supplied job description to Groq. Use sample data when testing. Scores are estimates and may differ from an employer's screening results.
 
+## Build a resume
+
+1. Open **Resume Builder** from the student dashboard. **Import profile** fills blank contact fields and an empty summary, merges skills and populates empty education, experience and project sections. Later profile edits do not automatically change your draft.
+2. Add certifications and achievements. Use **Draft with Groq** for the summary or **Improve with Groq** on an individual project. Check the proposed wording for accuracy and choose **Use suggestion** or **Discard**.
+3. Choose **Modern**, **Classic** or **Compact** in the live preview. Changes autosave after a short pause. Check for **Saved** before leaving, or select **Save now**. The editor reopens the most recent draft for your account.
+4. Enter a full name and select **Download PDF** to generate a text-based A4 document in your browser. Page breaks can differ from the preview. Check names and special characters in the downloaded file.
+5. **Send to analyzer** uploads a PDF copy and opens the analyzer. Select **Analyze Resume** to request feedback. Editing the draft later does not change an uploaded copy.
+
+Writing suggestions use Groq on demand. The summary request includes the existing summary, skills, education, experience and projects. The project tool sends only the selected project. Contact fields are excluded. Avoid including sensitive details in free text. Manual editing and PDF download work without a Groq key.
+
 ## Architecture
 
 ```mermaid
@@ -102,14 +112,16 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 | POST | `/resume/upload` | Student, multipart field `resume` |
 | POST | `/resume/analyze` | Student, JSON field `resumeId` |
 | POST | `/resume/match` | Student, JSON fields `resumeId` and `jobDescription` |
-| GET, POST, PUT, DELETE | `/resume-builder` | Student |
+| GET, POST, PUT, DELETE | `/resume-builder` | Student draft. PUT creates or updates the latest draft. |
+| POST | `/resume-builder/suggest` | Student, JSON fields `kind` (summary or project) and `resume` |
 
 ## Testing
 
-Run the backend tests and frontend production build from the repository root.
+Install both packages first. Run the API tests, PDF extraction tests and frontend production build from the repository root.
 
 ```powershell
 npm test --prefix backend
+npm test --prefix frontend
 npm run build --prefix frontend
 ```
 
@@ -120,7 +132,7 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
-The integration test creates and removes a temporary database with a unique name. It checks profile persistence, validation, dashboard metrics and isolation between accounts. The suite uses sample scores without calling Groq. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
+The integration test creates and removes a temporary database with a unique name. It checks profile persistence, validation, dashboard metrics and isolation between accounts. The tests use sample scores and mocked Groq responses. The frontend tests check profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
 
@@ -128,8 +140,8 @@ The integration test creates and removes a temporary database with a unique name
 | --- | --- | --- |
 | 1 | Authentication, role checks and resume ownership | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/2f78533) |
 | 2 | Student profile and dynamic dashboard | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/b1bc929) |
-| 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export | Next |
-| 4 | Recruiter dashboard and company profiles | Planned |
+| 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export | Complete |
+| 4 | Recruiter dashboard and company profiles | Next |
 | 5 | Job posting, search and applications | Planned |
 | 6 | Application tracking and notifications | Planned |
 | 7 | AI learning and career guidance | Planned |

@@ -1,251 +1,82 @@
-import React from "react";
+import { useState } from "react";
+import { Plus, Sparkles, Trash2 } from "lucide-react";
+import { personalFields, sections } from "./resume";
 
-function ResumeForm({ resumeData, setResumeData }) {
-  const handleChange = (e) => {
-    setResumeData({
-      ...resumeData,
-      [e.target.name]: e.target.value,
-    });
-  };
+const input = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal focus:outline-violet-500";
+const group = "rounded-xl border border-slate-200 bg-white p-5";
+const grid = "grid gap-3 sm:grid-cols-2";
+const action = "inline-flex items-center gap-1 text-sm font-semibold text-violet-700 disabled:opacity-50";
 
-  const handleEducationChange = (index, field, value) => {
-  const updatedEducation = [...resumeData.education];
-
-  updatedEducation[index][field] = value;
-
-  setResumeData({
-    ...resumeData,
-    education: updatedEducation,
-  });
-};
-
-const addEducation = () => {
-  setResumeData({
-    ...resumeData,
-    education: [
-      ...resumeData.education,
-      {
-        college: "",
-        degree: "",
-        cgpa: "",
-        year: "",
-      },
-    ],
-  });
-};
-
-  return (
-    <div className="rounded-2xl bg-white p-6 shadow-md">
-
-      <h2 className="mb-6 text-2xl font-bold text-slate-800">
-        Resume Information
-      </h2>
-
-      {/* Personal Information */}
-
-      <div className="mb-8">
-
-        <h3 className="mb-4 text-xl font-semibold text-violet-600">
-          Personal Information
-        </h3>
-
-        <div className="grid gap-4 md:grid-cols-2">
-
-          <input
-            type="text"
-            name="fullName"
-            placeholder="Full Name"
-            value={resumeData.fullName}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={resumeData.email}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-          <input
-            type="text"
-            name="phone"
-            placeholder="Phone"
-            value={resumeData.phone}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-          <input
-            type="text"
-            name="location"
-            placeholder="Location"
-            value={resumeData.location}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-          <input
-            type="text"
-            name="linkedin"
-            placeholder="LinkedIn URL"
-            value={resumeData.linkedin}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-          <input
-            type="text"
-            name="github"
-            placeholder="GitHub URL"
-            value={resumeData.github}
-            onChange={handleChange}
-            className="rounded-xl border p-3 outline-none focus:border-violet-600"
-          />
-
-        </div>
-
-      </div>
-
-      {/* Portfolio */}
-
-      <div className="mb-8">
-
-        <input
-          type="text"
-          name="portfolio"
-          placeholder="Portfolio Website"
-          value={resumeData.portfolio}
-          onChange={handleChange}
-          className="w-full rounded-xl border p-3 outline-none focus:border-violet-600"
-        />
-
-      </div>
-
-      {/* Professional Summary */}
-
-      <div>
-
-        <h3 className="mb-4 text-xl font-semibold text-violet-600">
-          Professional Summary
-        </h3>
-
-        <textarea
-          rows={7}
-          name="summary"
-          placeholder="Write a professional summary..."
-          value={resumeData.summary}
-          onChange={handleChange}
-          className="w-full rounded-xl border p-3 outline-none focus:border-violet-600"
-        />
-
-      </div>
-
-      {/* Education */}
-
-<div className="mt-10">
-
-  <div className="mb-5 flex items-center justify-between">
-
-    <h3 className="text-xl font-semibold text-violet-600">
-      Education
-    </h3>
-
-    <button
-      type="button"
-      onClick={addEducation}
-      className="rounded-lg bg-violet-600 px-4 py-2 text-white hover:bg-violet-700"
-    >
-      + Add Education
-    </button>
-
-  </div>
-
-  {resumeData.education.map((edu, index) => (
-
-    <div
-      key={index}
-      className="mb-6 rounded-xl border border-slate-200 p-5"
-    >
-
-      <div className="grid gap-4 md:grid-cols-2">
-
-        <input
-          type="text"
-          placeholder="College Name"
-          value={edu.college}
-          onChange={(e) =>
-            handleEducationChange(
-              index,
-              "college",
-              e.target.value
-            )
-          }
-          className="rounded-xl border p-3"
-        />
-
-        <input
-          type="text"
-          placeholder="Degree"
-          value={edu.degree}
-          onChange={(e) =>
-            handleEducationChange(
-              index,
-              "degree",
-              e.target.value
-            )
-          }
-          className="rounded-xl border p-3"
-        />
-
-        <input
-          type="text"
-          placeholder="CGPA"
-          value={edu.cgpa}
-          onChange={(e) =>
-            handleEducationChange(
-              index,
-              "cgpa",
-              e.target.value
-            )
-          }
-          className="rounded-xl border p-3"
-        />
-
-        <input
-          type="text"
-          placeholder="Passing Year"
-          value={edu.year}
-          onChange={(e) =>
-            handleEducationChange(
-              index,
-              "year",
-              e.target.value
-            )
-          }
-          className="rounded-xl border p-3"
-        />
-
-      </div>
-
-    </div>
-
-  ))}
-
-</div>
-
-      <button
-        className="mt-8 w-full rounded-xl bg-violet-600 py-3 font-semibold text-white transition hover:bg-violet-700"
-      >
-        Save Resume
-      </button>
-
-    </div>
-  );
-
-  
+function Fields({ fields, values, update }) {
+  return <div className={grid}>
+    {Object.entries(fields).map(([key, label]) => (
+      <label key={key} className={"text-sm font-medium " + (key === "description" ? "sm:col-span-2" : "")}>
+        {label}
+        {key === "description" ?
+          <textarea className={input} rows={4} maxLength={2000} value={values[key] || ""}
+            onChange={e => update(key, e.target.value)} /> :
+          <input className={input} maxLength={label.includes("URL") ? 500 : 250}
+            value={values[key] || ""} onChange={e => update(key, e.target.value)} />}
+      </label>
+    ))}
+  </div>;
 }
 
-export default ResumeForm;
+export default function ResumeForm({ draft, change, suggest }) {
+  const [skills, setSkills] = useState(draft.skills.join(", "));
+  const patch = values => change({ ...draft, ...values });
+  return <div className="space-y-4 text-slate-800">
+    <details open className={group}>
+      <summary className="mb-4 cursor-pointer font-bold">Contact details</summary>
+      <Fields fields={personalFields} values={draft.personal}
+        update={(key, value) => patch({ personal: { ...draft.personal, [key]: value } })} />
+    </details>
+    <section className={group}>
+      <div className="mb-2 flex flex-wrap justify-between gap-2">
+        <label htmlFor="summary" className="font-bold">Professional summary</label>
+        <button className={action} onClick={() => suggest("summary")}><Sparkles size={15} /> Draft with Groq</button>
+      </div>
+      <textarea id="summary" className={input} rows={5} maxLength={2000}
+        value={draft.summary} onChange={e => patch({ summary: e.target.value })} />
+      <label className="mt-4 block font-bold">Skills
+        <textarea className={input} rows={2} placeholder="React, Node.js, MongoDB"
+          value={skills} onChange={e => {
+            const text = e.target.value;
+            const list = text.split(",").map(value => value.trim()).filter(Boolean);
+            if (list.length > 80 || list.some(value => value.length > 250)) return;
+            setSkills(text);
+            patch({ skills: list });
+          }} />
+      </label>
+      <p className="text-xs text-slate-500">Separate skills with commas.</p>
+    </section>
+    {Object.entries(sections).map(([key, [label, fields]]) => {
+      const rows = draft[key];
+      return <section key={key} className={group}>
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">{label}</h2>
+          <button className={action} disabled={rows.length >= 15} aria-label={"Add " + label}
+            onClick={() => patch({ [key]: [...rows, key === "achievements" ? { description: "" } : {}] })}>
+            <Plus size={16} /> Add
+          </button>
+        </div>
+        {rows.map((row, index) => (
+          <div key={index} className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+            <Fields fields={fields} values={row}
+              update={(field, value) => patch({ [key]: rows.map((item, i) =>
+                i === index ? { ...item, [field]: value } : item) })} />
+            <div className="flex flex-wrap justify-between gap-2">
+              {key === "projects" && <button className={action} onClick={() => suggest("project", index)}>
+                <Sparkles size={15} /> Improve with Groq
+              </button>}
+              <button className="inline-flex items-center gap-1 text-sm text-red-700"
+                onClick={() => patch({ [key]: rows.filter((_, i) => i !== index) })}>
+                <Trash2 size={14} /> Remove entry
+              </button>
+            </div>
+          </div>
+        ))}
+      </section>;
+    })}
+  </div>;
+}

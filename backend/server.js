@@ -1,3 +1,4 @@
+import recruiterRoutes from "./routes/recruiterRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import express from "express";
@@ -31,6 +32,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Routes
+app.use("/api/recruiter", recruiterRoutes);
 app.use("/api/student", studentRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/resume", resumeRoutes);

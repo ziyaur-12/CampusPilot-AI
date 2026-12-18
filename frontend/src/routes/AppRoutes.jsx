@@ -1,4 +1,5 @@
 import { useAuth } from "../hooks/useAuth";
+import RecruiterDashboard from "../pages/dashboard/RecruiterDashboard";
 import AccountHome from "../pages/dashboard/AccountHome";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
@@ -15,11 +16,11 @@ import DashboardHome from "../pages/dashboard/DashboardHome";
 import ResumeAnalyzer from "../pages/dashboard/ResumeAnalyzer";
 import ResumeBuilder from "../pages/dashboard/ResumeBuilder";
 
-function RequireAccount({ studentOnly = false }) {
+function RequireAccount({ role }) {
   const { user, loading } = useAuth();
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
   if (!user) return <Navigate to="/login" replace />;
-  if (studentOnly && user.role !== "student") return <Navigate to="/account" replace />;
+  if (role && user.role !== role) return <Navigate to="/account" replace />;
   return <Outlet />;
 }
 
@@ -39,7 +40,11 @@ function AppRoutes() {
       <Route element={<RequireAccount />}>
         <Route path="/account" element={<AccountHome />} />
       </Route>
-      <Route element={<RequireAccount studentOnly />}>
+      <Route element={<RequireAccount role="recruiter" />}>
+        <Route path="/recruiter" element={<RecruiterDashboard />} />
+        <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
+      </Route>
+      <Route element={<RequireAccount role="student" />}>
         <Route path="/dashboard/profile" element={<StudentProfile />} />
         <Route path="/dashboard" element={<DashboardHome />} />
         <Route path="/dashboard/resume" element={

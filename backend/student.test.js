@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import User from "./models/User.js";
 import Resume from "./models/Resume.js";
 import builder from "./routes/resumeBuilderRoutes.js";
+import recruiterRoutes from "./routes/recruiterRoutes.js";
 import student from "./routes/studentRoutes.js";
 import token from "./utils/generateToken.js";
 import { progress } from "./controllers/studentController.js";
@@ -19,7 +20,7 @@ test("profile completion does not require a photo, phone or prior employment", (
     github: "https://github.com/example" }).percent, 100);
 });
 
-test("student profile and dashboard with local MongoDB", {
+test("account profiles and dashboards with local MongoDB", {
   skip: process.env.TEST_MONGO !== "1",
 }, async t => {
   process.env.JWT_SECRET = randomUUID();
@@ -30,7 +31,9 @@ test("student profile and dashboard with local MongoDB", {
     await mongoose.disconnect();
   });
   const app = express();
-  app.use(express.json(), cookieParser(), student);
+  app.use(express.json(), cookieParser());
+  app.use("/recruiter", recruiterRoutes);
+  app.use(student);
   app.use("/builder", builder);
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -44,6 +47,35 @@ test("student profile and dashboard with local MongoDB", {
   });
   assert.equal((await request(recruiter, "/profile")).status, 403);
   assert.equal((await request(recruiter, "/dashboard")).status, 403);
+  await t.test("recruiter profiles are private, editable and scoped to the owner", async () => {
+    const path = "/recruiter/profile";
+    const peer = await User.create({ fullName: "Peer", email: "peer@example.org", password: "fixture", role: "recruiter" });
+    assert.equal((await request(one, path)).status, 403);
+    assert.equal((await request(two, path, {})).status, 403);
+    const read = async user => (await request(user, path)).json();
+    assert.equal((await read(recruiter)).percent, 0);
+    const logo = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKKKAP/2Q==";
+    const details = { fullName: "Recruiter Name", company: "Example", industry: "Software",
+      location: "Delhi", phone: "", designation: "Talent lead", size: "11-50",
+      website: "https://example.org", linkedin: "", about: "We build software.",
+      workMode: "Hybrid", hiringType: "Both", roles: ["Developer", "Developer"], logo };
+    const response = await request(recruiter, path, details);
+    assert.equal(response.status, 200);
+    const saved = await read(recruiter);
+    assert.equal(saved.percent, 100);
+    assert.ok(saved.savedAt);
+    assert.deepEqual(saved.profile, { ...details, roles: ["Developer"] });
+    assert.equal((await read(peer)).profile.company, undefined);
+    assert.equal((await User.findById(recruiter._id)).recruiter, undefined);
+    for (const invalid of [{ user: peer._id }, { role: "admin" }, { isVerified: true },
+      { logo: "not an image" }, { website: "javascript:alert(1)" }, { roles: Array(21).fill("Test") }]) {
+      assert.equal((await request(recruiter, path, { ...details, ...invalid })).status, 400);
+    }
+    assert.equal((await request(recruiter, path, { ...details, logo: "", company: "Updated" })).status, 200);
+    const updated = await read(recruiter);
+    assert.equal(updated.profile.logo, "");
+    assert.equal(updated.profile.company, "Updated");
+  });
   await t.test("draft save, edit, reload and ownership", async () => {
     const path = "/builder";
     assert.equal((await request(recruiter, path)).status, 403);

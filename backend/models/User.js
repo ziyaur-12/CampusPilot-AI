@@ -33,6 +33,16 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    recruiter: {
+      type: new mongoose.Schema({
+        designation: String, phone: String, linkedin: String,
+        company: String, industry: String, size: String, location: String,
+        website: String, about: String, logo: String,
+        roles: [String], workMode: String, hiringType: String, savedAt: Date,
+      }, { _id: false }),
+      select: false,
+    },
+
     profile: {
       type: new mongoose.Schema({
         location: String, phone: String, goal: String, bio: String,

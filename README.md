@@ -1,14 +1,15 @@
 # CampusPilot AI
 
-CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can register and sign in. Job posting and applications are planned.
+CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Job posting and applications are planned.
 
-**Phase 3 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 4 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
 | Area | Available functionality |
 | --- | --- |
-| Accounts | Student and recruiter registration, sign-in, session restore and sign-out. Student routes enforce role and ownership checks. |
+| Accounts | Student and recruiter registration, sign-in, session restore and sign-out. Student and recruiter routes enforce role and ownership checks. |
+| Recruiter dashboard | Company logo, business details, recruiter contact information, profile completion, target roles, hiring type and work mode. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
@@ -72,6 +73,16 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). C
 
 **Data handling** — The backend saves uploaded files in `backend/uploads/` and stores resume metadata and results in MongoDB. AI requests send extracted resume text and, for matching, the supplied job description to Groq. Use sample data when testing. Scores are estimates and may differ from an employer's screening results.
 
+## Recruiter setup
+
+1. Register as a **Recruiter** and sign in. The hiring overview opens at `/recruiter`.
+2. Select **Set up profile** or **Edit profile** to open `/recruiter/profile`. Enter your name, job title, work phone and LinkedIn URL. The account email is read-only.
+3. Add the company name, industry, headquarters, website, headcount and description. An optional JPG, PNG or WebP logo up to 5 MB is resized in the browser and saved as a 192 x 192 JPEG on a white background.
+4. Enter up to 20 target roles separated by commas. Choose a hiring type and work mode, then select **Save profile**.
+5. Review the saved information and remaining setup items on the overview. Partial profiles can be saved. The completion percentage measures nine profile fields and does not indicate company verification.
+
+Each recruiter account has its own private company profile. Recruiters at the same company do not share updates. Hiring preferences do not create job listings. Job posting and student applications are scheduled for Phase 5.
+
 ## Build a resume
 
 1. Open **Resume Builder** from the student dashboard. **Import profile** fills blank contact fields and an empty summary, merges skills and populates empty education, experience and project sections. Later profile edits do not automatically change your draft.
@@ -109,6 +120,7 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 | GET | `/auth/me` | Signed in |
 | GET, PUT | `/student/profile` | Student |
 | GET | `/student/dashboard` | Student |
+| GET, PUT | `/recruiter/profile` | Recruiter only. Read the overview or replace the signed-in recruiter's profile. |
 | POST | `/resume/upload` | Student, multipart field `resume` |
 | POST | `/resume/analyze` | Student, JSON field `resumeId` |
 | POST | `/resume/match` | Student, JSON fields `resumeId` and `jobDescription` |
@@ -132,7 +144,7 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
-The integration test creates and removes a temporary database with a unique name. It checks profile persistence, validation, dashboard metrics and isolation between accounts. The tests use sample scores and mocked Groq responses. The frontend tests check profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
+The integration test creates and removes a temporary database with a unique name. It checks profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
 
@@ -141,8 +153,8 @@ The integration test creates and removes a temporary database with a unique name
 | 1 | Authentication, role checks and resume ownership | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/2f78533) |
 | 2 | Student profile and dynamic dashboard | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/b1bc929) |
 | 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export | Complete |
-| 4 | Recruiter dashboard and company profiles | Next |
-| 5 | Job posting, search and applications | Planned |
+| 4 | Recruiter dashboard and company profiles | Complete |
+| 5 | Job posting, search and applications | Next |
 | 6 | Application tracking and notifications | Planned |
 | 7 | AI learning and career guidance | Planned |
 | 8 | Mock interviews and assessments | Planned |

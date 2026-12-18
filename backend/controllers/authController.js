@@ -8,13 +8,18 @@ import generateToken from "../utils/generateToken.js";
 
 export const register = async (req, res) => {
   try {
-    const { fullName, email, password } = req.body;
+    const { fullName, email, password, role = "student" } = req.body ?? {};
+    if (!["student", "recruiter"].includes(role)) {
+      return res.status(400).json({ success: false, message: "Invalid account type" });
+    }
 
     // Validation
-    if (!fullName || !email || !password) {
+    if (typeof fullName !== "string" || !fullName.trim() ||
+        typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email.trim()) ||
+        typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required",
+        message: "Enter a name, valid email and password (minimum 8 characters, maximum 72 bytes)",
       });
     }
 
@@ -36,6 +41,7 @@ export const register = async (req, res) => {
       fullName,
       email,
       password: hashedPassword,
+      role,
     });
 
     res.status(201).json({
@@ -45,10 +51,11 @@ export const register = async (req, res) => {
         id: user._id,
         fullName: user.fullName,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
-    console.log(error);
+    console.error(error.name);
 
     res.status(500).json({
       success: false,
@@ -58,9 +65,9 @@ export const register = async (req, res) => {
 };
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !password) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
@@ -89,23 +96,25 @@ export const login = async (req, res) => {
 
     res.cookie("token", token, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.status(200).json({
       success: true,
       message: "Login Successful",
-      token,
       user: {
         id: user._id,
         fullName: user.fullName,
         email: user.email,
+        role: user.role,
       },
     });
 
   } catch (error) {
 
-    console.log(error);
+    console.error(error.name);
 
     res.status(500).json({
       success: false,
@@ -117,6 +126,8 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
   res.cookie("token", "", {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     expires: new Date(0),
   });
 

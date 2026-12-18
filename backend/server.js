@@ -3,14 +3,13 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { GoogleGenAI } from "@google/genai";
+import resumeBuilderRoutes from "./routes/resumeBuilderRoutes.js";
 
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 
 dotenv.config();
 
-console.log("GROQ KEY =", process.env.GROQ_API_KEY);
 
 connectDB();
 
@@ -19,7 +18,8 @@ const app = express();
 // Middlewares
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: (process.env.CLIENT_ORIGINS || "http://localhost:5173,http://localhost:5174")
+      .split(",").map(origin => origin.trim()),
     credentials: true,
   })
 );
@@ -30,6 +30,10 @@ app.use(cookieParser());
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/resume", resumeRoutes);
+app.use(
+  "/api/resume-builder",
+  resumeBuilderRoutes
+);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -40,28 +44,6 @@ app.get("/", (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-
-app.get("/test", (req, res) => {
-  res.send("Server Updated 🚀");
-});
-
-app.get("/models", async (req, res) => {
-  try {
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-    });
-
-    const models = await ai.models.list();
-
-    res.json(models);
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-});
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);

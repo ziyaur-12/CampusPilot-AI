@@ -11,14 +11,14 @@ export const analyzeResume = async (req, res) => {
   try {
     const { resumeId } = req.body;
 
-    if (!resumeId) {
+    if (typeof resumeId !== "string" || !/^[a-f0-9]{24}$/i.test(resumeId)) {
       return res.status(400).json({
         success: false,
         message: "Resume ID is required",
       });
     }
 
-    const resume = await Resume.findById(resumeId);
+    const resume = await Resume.findOne({ _id: resumeId, user: req.user._id });
 
     if (!resume) {
       return res.status(404).json({
@@ -76,11 +76,11 @@ const cleanedResponse = completion.choices[0].message.content
     });
 
   } catch (error) {
-    console.error(error);
+    console.error(error.name);
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Could not process resume",
     });
   }
 };
@@ -88,14 +88,14 @@ export const matchResume = async (req, res) => {
   try {
     const { resumeId, jobDescription } = req.body;
 
-    if (!resumeId || !jobDescription) {
+    if (typeof resumeId !== "string" || !/^[a-f0-9]{24}$/i.test(resumeId) || typeof jobDescription !== "string" || !jobDescription.trim()) {
       return res.status(400).json({
         success: false,
         message: "Resume ID and Job Description are required",
       });
     }
 
-    const resume = await Resume.findById(resumeId);
+    const resume = await Resume.findOne({ _id: resumeId, user: req.user._id });
 
     if (!resume) {
       return res.status(404).json({
@@ -158,11 +158,11 @@ export const matchResume = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error(error.name);
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Could not process resume",
     });
   }
 };

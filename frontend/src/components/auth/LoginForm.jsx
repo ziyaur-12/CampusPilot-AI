@@ -43,7 +43,7 @@ const handleSubmit = async (e) => {
 
       alert("Login Successful 🎉");
 
-      navigate("/dashboard");
+      navigate(res.data.user.role === "student" ? "/dashboard" : "/account", { replace: true });
     }
 
   } catch (error) {

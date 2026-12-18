@@ -1,7 +1,7 @@
 import express from "express";
 import upload from "../middleware/uploadMiddleware.js";
 import Resume from "../models/Resume.js";
-import protect from "../middleware/authMiddleware.js";
+import protect, { requireRole } from "../middleware/authMiddleware.js";
 
 import {
   analyzeResume,
@@ -9,6 +9,7 @@ import {
 } from "../controllers/resumeController.js";
 
 const router = express.Router();
+router.use(protect, requireRole("student"));
 
 /*
 =========================================
@@ -17,7 +18,6 @@ Upload Resume
 */
 router.post(
   "/upload",
-  protect,
   upload.single("resume"),
   async (req, res) => {
     try {
@@ -40,11 +40,11 @@ router.post(
         resume,
       });
     } catch (error) {
-      console.error(error);
+      console.error(error.name);
 
       res.status(500).json({
         success: false,
-        message: error.message,
+        message: "Resume upload failed",
       });
     }
   }
@@ -57,7 +57,6 @@ Analyze Resume
 */
 router.post(
   "/analyze",
-  protect,
   analyzeResume
 );
 
@@ -68,7 +67,6 @@ Match Resume With Job Description
 */
 router.post(
   "/match",
-  protect,
   matchResume
 );
 

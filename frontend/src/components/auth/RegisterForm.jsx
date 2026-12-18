@@ -6,6 +6,7 @@ export default function RegisterForm() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
+    role: "student",
     fullName: "",
     email: "",
     password: "",
@@ -33,6 +34,7 @@ export default function RegisterForm() {
       setLoading(true);
 
       const res = await registerUser({
+        role: formData.role,
         fullName: formData.fullName,
         email: formData.email,
         password: formData.password,
@@ -53,6 +55,15 @@ export default function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+
+      <label className="block font-semibold">
+        Account type
+        <select name="role" value={formData.role} onChange={handleChange}
+          className="mt-2 w-full rounded-xl border bg-white p-3 font-normal">
+          <option value="student">Student</option>
+          <option value="recruiter">Recruiter</option>
+        </select>
+      </label>
 
       <div>
         <label className="block mb-2 font-semibold">
@@ -96,7 +107,8 @@ export default function RegisterForm() {
           name="password"
           value={formData.password}
           onChange={handleChange}
-          placeholder="Enter password"
+          minLength={8}
+          placeholder="At least 8 characters"
           className="w-full rounded-xl border p-3"
           required
         />

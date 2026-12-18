@@ -1,8 +1,8 @@
 # CampusPilot AI
 
-CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Job posting and applications are planned.
+CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 4 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 5 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -10,6 +10,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | --- | --- |
 | Accounts | Student and recruiter registration, sign-in, session restore and sign-out. Student and recruiter routes enforce role and ownership checks. |
 | Recruiter dashboard | Company logo, business details, recruiter contact information, profile completion, target roles, hiring type and work mode. |
+| Job portal | Search and filter listings, save jobs, apply with a PDF, review applications and download submitted resumes as the listing owner. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
@@ -81,7 +82,25 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). C
 4. Enter up to 20 target roles separated by commas. Choose a hiring type and work mode, then select **Save profile**.
 5. Review the saved information and remaining setup items on the overview. Partial profiles can be saved. The completion percentage measures nine profile fields and does not indicate company verification.
 
-Each recruiter account has its own private company profile. Recruiters at the same company do not share updates. Hiring preferences do not create job listings. Job posting and student applications are scheduled for Phase 5.
+Each recruiter account has its own private company profile. Recruiters at the same company do not share updates. Hiring preferences do not create job listings.
+
+## Job portal
+
+### Publish and manage a listing
+
+1. Save a company name in **Recruiter profile**, then open **Jobs** at `/recruiter/jobs`. The company name is copied to the listing when published.
+2. Choose **Post a job**. Add a title, region, employment type, work mode and description. Optionally include compensation, skills and a deadline. The last day runs through 23:59:59 IST.
+3. Publish to the student job board. The recruiter overview shows open listings, closed listings and total applications.
+4. Edit an open listing or choose **Close job** to stop applications permanently. The **Applicants** list and submitted PDF downloads remain available to the listing owner after closure.
+
+### Find and apply for a job
+
+1. Open **Find jobs** at `/dashboard/jobs`. Search by keyword, company or skill and filter by location, employment type and work mode. Results show 12 listings per page.
+2. Choose **Save job** to bookmark a listing or **View details** to read the description. Closed listings remain visible in saved jobs and application history.
+3. Select an uploaded resume or upload a new PDF up to 5 MB. For a builder draft, download the PDF first. **Submit application** shares your name, account email and selected PDF with the listing owner.
+4. Review **My applications** at `/dashboard/applications`. Each student can apply once per job. Applications start as **Applied**. Status changes and notifications are planned for Phase 6.
+
+Uploaded PDFs use local disk storage. Keep the backend uploads directory private and persistent. Company names are recruiter-provided and are not verified by the platform.
 
 ## Build a resume
 
@@ -121,6 +140,13 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 | GET, PUT | `/student/profile` | Student |
 | GET | `/student/dashboard` | Student |
 | GET, PUT | `/recruiter/profile` | Recruiter only. Read the overview or replace the signed-in recruiter's profile. |
+| GET | `/jobs`, `/jobs/:id` | Student. Filters include q, location, jobType, workMode, saved and page. |
+| GET | `/jobs/resumes`, `/jobs/applications` | Student's resume choices and application history |
+| PUT, DELETE | `/jobs/:id/save` | Student bookmark |
+| POST | `/jobs/:id/apply` | Student, JSON field `resumeId` |
+| GET, POST | `/jobs/manage` (GET), `/jobs` (POST) | Recruiter listings and job creation |
+| PUT, PATCH | `/jobs/:id` (PUT), `/jobs/:id/close` (PATCH) | Listing owner |
+| GET | `/jobs/:id/applicants`, `/jobs/:id/applicants/:application/resume` | Listing owner only |
 | POST | `/resume/upload` | Student, multipart field `resume` |
 | POST | `/resume/analyze` | Student, JSON field `resumeId` |
 | POST | `/resume/match` | Student, JSON fields `resumeId` and `jobDescription` |
@@ -144,7 +170,7 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
-The integration test creates and removes a temporary database with a unique name. It checks profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
+Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
 
@@ -154,8 +180,8 @@ The integration test creates and removes a temporary database with a unique name
 | 2 | Student profile and dynamic dashboard | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/b1bc929) |
 | 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export | Complete |
 | 4 | Recruiter dashboard and company profiles | Complete |
-| 5 | Job posting, search and applications | Next |
-| 6 | Application tracking and notifications | Planned |
+| 5 | Job posting, search and applications | Complete |
+| 6 | Application tracking and notifications | Next |
 | 7 | AI learning and career guidance | Planned |
 | 8 | Mock interviews and assessments | Planned |
 | 9 | Admin panel | Planned |

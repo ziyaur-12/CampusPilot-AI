@@ -1,5 +1,6 @@
 import { z } from "zod";
 import User from "../models/User.js";
+import Application from "../models/Application.js";
 import Resume from "../models/Resume.js";
 
 const text = z.string().trim().min(1).max(120);
@@ -76,7 +77,7 @@ export async function saveProfile(req, res) {
 
 export async function getDashboard(req, res) {
   const owner = { user: req.user._id };
-  const [user, count, uploads, analyses, matches] = await Promise.all([
+  const [user, count, uploads, analyses, matches, applications] = await Promise.all([
     User.findById(owner.user).select("+profile +profileUpdates -password"),
     Resume.countDocuments(owner),
     Resume.find(owner).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
@@ -84,9 +85,11 @@ export async function getDashboard(req, res) {
       .sort({ "analysis.analyzedAt": -1 }).limit(8).select("analysis.atsScore analysis.analyzedAt").lean(),
     Resume.find({ ...owner, "jobMatch.analyzedAt": { $ne: null } })
       .sort({ "jobMatch.analyzedAt": -1 }).limit(8).select("jobMatch.matchScore jobMatch.analyzedAt").lean(),
+    Application.find({ student: owner.user }).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
   ]);
   const activity = [
     ...user.profileUpdates.map(at => ({ at, label: "Profile saved" })),
+    ...applications.map(row => ({ at: row.createdAt, label: "Job application submitted" })),
     ...uploads.map(row => ({ at: row.createdAt, label: "Resume uploaded" })),
     ...analyses.map(row => ({ at: row.analysis.analyzedAt, label: "Resume analyzed" })),
     ...matches.map(row => ({ at: row.jobMatch.analyzedAt, label: "Job description compared" })),

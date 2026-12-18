@@ -8,6 +8,7 @@ const resumeSchema = new mongoose.Schema(
       required: true,
     },
 
+    originalName: String,
     fileName: {
       type: String,
       required: true,

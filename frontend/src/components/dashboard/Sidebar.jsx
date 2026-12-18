@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
+  Briefcase,
+  ClipboardList,
   FileSearch,
   FileText,
   User,
@@ -16,6 +18,8 @@ const menus = [
     path: "/dashboard",
     icon: LayoutDashboard,
   },
+  { name: "Find jobs", path: "/dashboard/jobs", icon: Briefcase },
+  { name: "My applications", path: "/dashboard/applications", icon: ClipboardList },
   {
     name: "Resume Analyzer",
     path: "/dashboard/resume",

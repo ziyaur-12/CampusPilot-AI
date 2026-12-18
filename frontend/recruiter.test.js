@@ -16,6 +16,21 @@ test("recruiter overview and edit form render empty and saved profiles", async t
   const { default: Form } = await vite.ssrLoadModule("/src/components/dashboard/RecruiterForm.jsx");
   const render = (component, data) => renderToStaticMarkup(
     createElement(MemoryRouter, null, createElement(component, { data })));
+  await t.test("listing editor, filtered search and application consent", async () => {
+    const { ListingForm } = await vite.ssrLoadModule("/src/components/dashboard/ManageJobs.jsx");
+    const { Browse, ApplyForm } = await vite.ssrLoadModule("/src/pages/dashboard/Jobs.jsx");
+    const job = { _id: "demo", title: "Developer", company: "Example", skills: ["JS"],
+      workMode: "Remote", jobType: "Internship", deadline: "2029-01-15T18:29:59.999Z" };
+    const editor = renderToStaticMarkup(createElement(ListingForm, { job }));
+    assert.match(editor, /Save changes/);
+    assert.match(editor, /2029-01-15/);
+    const search = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ["/dashboard/jobs?q=React"] },
+      createElement(Browse, { saved: false })));
+    assert.match(search, /value="React"/);
+    const application = renderToStaticMarkup(createElement(ApplyForm, { job }));
+    assert.match(application, /selected resume with Example/);
+    assert.match(application, /Submit application/);
+  });
   const empty = { profile: { fullName: "Recruiter" }, email: "work@example.org", missing: ["Industry"], percent: 0 };
   assert.match(render(Overview, empty), /Set up profile/);
   assert.match(render(Form, empty), /Choose logo/);

@@ -4,6 +4,7 @@ import { ArrowUpRight, Building2, LogOut, Pencil } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { getRecruiter } from "../../services/recruiterService";
 import { logoutUser } from "../../services/authService";
+import ManageJobs from "../../components/dashboard/ManageJobs";
 import RecruiterForm from "../../components/dashboard/RecruiterForm";
 
 const card = "min-w-0 rounded-2xl border border-slate-200 bg-white p-6";
@@ -23,6 +24,7 @@ export function Overview({ data }) {
         <Pencil size={16} />{savedAt ? "Edit profile" : "Set up profile"}
       </Link>
     </div>
+    <ManageJobs overview />
     <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
       <div className="flex flex-wrap items-center gap-5">
         {p.logo ? <img className="size-20 rounded-xl" alt="Company logo" src={p.logo} /> :
@@ -52,7 +54,7 @@ export function Overview({ data }) {
           {p.roles?.length ? p.roles.map(role => <span key={role} className="max-w-full rounded-lg bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-800">{role}</span>) :
             <p>No roles added yet.</p>}
         </div>
-        <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-500">These roles are private preferences. Job posting and applicant tracking are coming soon.</p>
+        <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-500">These roles are private preferences. Publish a listing in Jobs to start accepting applications.</p>
       </section>
       <section className={card}>
         <h2 className="text-xl font-bold">Recruiter</h2>
@@ -71,7 +73,7 @@ export function Overview({ data }) {
   </div>;
 }
 
-export default function RecruiterDashboard({ editing = false }) {
+export default function RecruiterDashboard({ editing = false, managing = false }) {
   const { setUser } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -109,8 +111,9 @@ export default function RecruiterDashboard({ editing = false }) {
     <header className="border-b border-slate-200 bg-white">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-8">
         <Link to="/recruiter" className="mr-auto text-xl font-bold tracking-tight text-violet-700">CampusPilot AI</Link>
-        <div className="order-last flex w-full gap-2 sm:order-none sm:w-auto">
+        <div className="order-last flex flex-wrap w-full gap-2 sm:order-none sm:w-auto">
           <NavLink to="/recruiter" end className={tab}>Overview</NavLink>
+          <NavLink to="/recruiter/jobs" className={tab}>Jobs</NavLink>
           <NavLink to="/recruiter/profile" className={tab}>Recruiter profile</NavLink>
         </div>
         <button onClick={signOut} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm"><LogOut size={16} /> Sign out</button>
@@ -119,6 +122,7 @@ export default function RecruiterDashboard({ editing = false }) {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
       {error && <p role="alert" className="mb-4 text-red-700">{error} {!data && <button className="underline" onClick={() => setRetry(n => n + 1)}>Retry</button>}</p>}
       {!data ? !error && <p role="status">Loading recruiter profile...</p> :
+        managing ? <ManageJobs company={data.profile.company} /> :
         editing ? <RecruiterForm data={data} onSaved={saved} /> : <Overview data={data} />}
     </main>
   </div>;

@@ -1,3 +1,4 @@
+import { readFile, unlink } from "node:fs/promises";
 import express from "express";
 import upload from "../middleware/uploadMiddleware.js";
 import Resume from "../models/Resume.js";
@@ -28,7 +29,13 @@ router.post(
         });
       }
 
+      const bytes = await readFile(req.file.path);
+      if (!bytes.subarray(0, 5).equals(Buffer.from("%PDF-")) || !bytes.includes("%%EOF")) {
+        await unlink(req.file.path);
+        return res.status(400).json({ message: "Choose a valid PDF." });
+      }
       const resume = await Resume.create({
+        originalName: req.file.originalname.slice(0, 200),
         user: req.user._id,
         fileName: req.file.filename,
         filePath: req.file.path,

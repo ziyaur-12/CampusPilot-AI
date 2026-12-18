@@ -33,6 +33,7 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    savedJobs: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Job" }], select: false },
     recruiter: {
       type: new mongoose.Schema({
         designation: String, phone: String, linkedin: String,

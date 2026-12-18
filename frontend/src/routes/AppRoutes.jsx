@@ -12,6 +12,7 @@ import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 
 import StudentProfile from "../pages/dashboard/StudentProfile";
+import Jobs from "../pages/dashboard/Jobs";
 import DashboardHome from "../pages/dashboard/DashboardHome";
 import ResumeAnalyzer from "../pages/dashboard/ResumeAnalyzer";
 import ResumeBuilder from "../pages/dashboard/ResumeBuilder";
@@ -42,9 +43,14 @@ function AppRoutes() {
       </Route>
       <Route element={<RequireAccount role="recruiter" />}>
         <Route path="/recruiter" element={<RecruiterDashboard />} />
+        <Route path="/recruiter/jobs" element={<RecruiterDashboard managing />} />
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/jobs" element={<Jobs />} />
+        <Route path="/dashboard/jobs/:id" element={<Jobs />} />
+        <Route path="/dashboard/saved" element={<Jobs view="saved" />} />
+        <Route path="/dashboard/applications" element={<Jobs view="applications" />} />
         <Route path="/dashboard/profile" element={<StudentProfile />} />
         <Route path="/dashboard" element={<DashboardHome />} />
         <Route path="/dashboard/resume" element={

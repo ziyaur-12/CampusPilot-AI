@@ -1,5 +1,5 @@
 import multer from "multer";
-import path from "path";
+import { randomUUID } from "node:crypto";
 import fs from "fs";
 
 // uploads folder automatically create hoga
@@ -13,10 +13,7 @@ const storage = multer.diskStorage({
   },
 
   filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() + path.extname(file.originalname);
-
-    cb(null, uniqueName);
+    cb(null, randomUUID() + ".pdf");
   },
 });
 

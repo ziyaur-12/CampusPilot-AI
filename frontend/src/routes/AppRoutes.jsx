@@ -10,6 +10,7 @@ import ContactPage from "../pages/public/ContactPage";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 
+import StudentProfile from "../pages/dashboard/StudentProfile";
 import DashboardHome from "../pages/dashboard/DashboardHome";
 import ResumeAnalyzer from "../pages/dashboard/ResumeAnalyzer";
 import ResumeBuilder from "../pages/dashboard/ResumeBuilder";
@@ -39,6 +40,7 @@ function AppRoutes() {
         <Route path="/account" element={<AccountHome />} />
       </Route>
       <Route element={<RequireAccount studentOnly />}>
+        <Route path="/dashboard/profile" element={<StudentProfile />} />
         <Route path="/dashboard" element={<DashboardHome />} />
         <Route path="/dashboard/resume" element={
           <DashboardLayout><ResumeAnalyzer /></DashboardLayout>

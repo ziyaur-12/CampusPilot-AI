@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Briefcase } from "lucide-react";
 import { matchResume } from "../../services/resumeService";
 
-function JobDescriptionCard({ uploadedResume }) {
+function JobDescriptionCard({ uploadedResume, onRefresh }) {
   const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [jobMatch, setJobMatch] = useState(null);
@@ -26,9 +26,8 @@ function JobDescriptionCard({ uploadedResume }) {
         jobDescription
       );
 
-      console.log(res.data);
-      console.log(res.data.jobMatch);
       setJobMatch(res.data.jobMatch);
+      onRefresh?.();
       alert("Resume matched successfully 🚀");
 
     } catch (error) {

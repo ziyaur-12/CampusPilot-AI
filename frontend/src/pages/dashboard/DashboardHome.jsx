@@ -1,96 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import StatCard from "../../components/dashboard/StatCard";
 import ResumeUploadCard from "../../components/dashboard/ResumeUploadCard";
 import JobDescriptionCard from "../../components/dashboard/JobDescriptionCard";
+import { loadDashboard } from "../../services/studentService";
 
-function DashboardHome() {
-   const [uploadedResume, setUploadedResume] = useState(null);
+export default function DashboardHome() {
+  const [resume, setResume] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState(false);
+  const [version, setVersion] = useState(0);
+  const refresh = () => setVersion(v => v + 1);
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    loadDashboard(controller.signal)
+      .then(({ data }) => setStats(data))
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [version]);
+
   return (
     <DashboardLayout>
-      <div className="space-y-8">
-
-        {/* Welcome */}
-        <div>
-          <h1 className="text-4xl font-bold text-slate-800">
-            Welcome Back 👋
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Here's your placement overview.
-          </p>
+      <div className="mx-auto max-w-7xl space-y-6">
+        <h1 className="text-3xl font-bold text-slate-900">Placement overview</h1>
+        {error ? <p role="alert">Could not load activity. <button className="underline" onClick={refresh}>Retry</button></p>
+          : !stats ? <p role="status">Loading overview...</p> : <>
+            <section className="rounded-2xl bg-slate-900 p-6 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="text-xl font-semibold">Profile {stats.progress.percent}% complete</h2>
+                <Link to="/dashboard/profile" className="rounded-lg bg-white px-4 py-2 font-semibold text-violet-800">Edit profile</Link>
+              </div>
+              <div className="my-4 h-2 overflow-hidden rounded-full bg-slate-700">
+                <div className="h-full bg-violet-400" style={{ width: stats.progress.percent + "%" }} />
+              </div>
+              <p className="text-sm text-slate-200">{stats.progress.missing.length ?
+                "Still to add: " + stats.progress.missing.join(", ") : "All profile sections are complete."}</p>
+            </section>
+            <div className="grid gap-4 md:grid-cols-3">
+              <StatCard title="Resumes uploaded" value={stats.count} color="text-blue-700" />
+              <StatCard title="Latest ATS score" value={stats.ats == null ? "—" : stats.ats + "%"} color="text-violet-700" />
+              <StatCard title="Latest job match" value={stats.match == null ? "—" : stats.match + "%"} color="text-teal-700" />
+            </div>
+            <section className="rounded-2xl bg-white p-6 shadow-sm">
+              <h2 className="mb-3 text-xl font-bold">Recent activity</h2>
+              <ul className="divide-y divide-slate-100">
+                {stats.activity.map(({ label, at }, i) => (
+                  <li key={i} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                    {label}<time dateTime={at} className="text-slate-500">{new Date(at).toLocaleString()}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>}
+        <div className="grid gap-6 xl:grid-cols-2">
+          <ResumeUploadCard onResumeUploaded={value => { setResume(value); refresh(); }} onRefresh={refresh} />
+          <JobDescriptionCard key={resume?._id} uploadedResume={resume} onRefresh={refresh} />
         </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-
-          <StatCard
-            title="ATS Score"
-            value="92%"
-            color="text-violet-600"
-          />
-
-          <StatCard
-            title="Jobs Matched"
-            value="24"
-            color="text-green-600"
-          />
-
-          <StatCard
-            title="Interviews"
-            value="5"
-            color="text-orange-500"
-          />
-
-          <StatCard
-            title="Resume"
-            value="Ready"
-            color="text-blue-600"
-          />
-
-        </div>
-
-        {/* Bottom Section */}
-        <div className="grid gap-6 lg:grid-cols-2">
-
-          <div className="rounded-2xl bg-white p-6 shadow-md">
-            <h2 className="mb-4 text-xl font-bold">
-              Recent Activity
-            </h2>
-
-            <ul className="space-y-3 text-slate-600">
-              <li>✅ Resume Uploaded</li>
-              <li>✅ ATS Score Improved</li>
-              <li>✅ AI Suggestions Generated</li>
-              <li>✅ New Jobs Matched</li>
-            </ul>
-          </div>
-
-          <div className="rounded-2xl bg-white p-6 shadow-md">
-            <h2 className="mb-4 text-xl font-bold">
-              Upcoming Interviews
-            </h2>
-
-            <ul className="space-y-3 text-slate-600">
-              <li>Google - 12 Aug</li>
-              <li>Microsoft - 15 Aug</li>
-              <li>Infosys - 20 Aug</li>
-            </ul>
-          </div>
-
-        </div>
-
       </div>
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-  <ResumeUploadCard
-  onResumeUploaded={setUploadedResume}
-/>
-  <JobDescriptionCard
-  uploadedResume={uploadedResume}
-/>
-</div>
     </DashboardLayout>
   );
 }
-
-export default DashboardHome;

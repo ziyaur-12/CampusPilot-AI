@@ -1,3 +1,4 @@
+import studentRoutes from "./routes/studentRoutes.js";
 import resumeRoutes from "./routes/resumeRoutes.js";
 import express from "express";
 import dotenv from "dotenv";
@@ -23,11 +24,13 @@ app.use(
     credentials: true,
   })
 );
+app.use("/api/student/profile", express.json({ limit: "192kb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Routes
+app.use("/api/student", studentRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/resume", resumeRoutes);
 app.use(

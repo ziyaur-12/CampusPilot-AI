@@ -105,6 +105,7 @@ export const login = async (req, res) => {
       success: true,
       message: "Login Successful",
       user: {
+        avatar: user.avatar,
         id: user._id,
         fullName: user.fullName,
         email: user.email,

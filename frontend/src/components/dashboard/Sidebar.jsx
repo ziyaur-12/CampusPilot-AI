@@ -3,10 +3,7 @@ import {
   LayoutDashboard,
   FileSearch,
   FileText,
-  Briefcase,
-  MessageSquareText,
   User,
-  Settings,
   LogOut,
 } from "lucide-react";
 
@@ -30,24 +27,9 @@ const menus = [
     icon: FileText,
   },
   {
-    name: "Job Tracker",
-    path: "/dashboard/jobs",
-    icon: Briefcase,
-  },
-  {
-    name: "Interview Prep",
-    path: "/dashboard/interview",
-    icon: MessageSquareText,
-  },
-  {
     name: "Profile",
     path: "/dashboard/profile",
     icon: User,
-  },
-  {
-    name: "Settings",
-    path: "/dashboard/settings",
-    icon: Settings,
   },
 ];
 
@@ -69,17 +51,17 @@ function Sidebar() {
   };
 
   return (
-    <aside className="flex h-screen w-72 flex-col bg-slate-900 text-white shadow-lg">
+    <aside className="flex w-full flex-wrap items-center lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-y-auto bg-slate-900 text-white shadow-lg">
 
       {/* Logo */}
 
-      <div className="border-b border-slate-700 p-6">
+      <div className="p-4 lg:border-b lg:border-slate-700 lg:p-6">
 
-        <h1 className="text-3xl font-bold text-violet-400">
+        <h1 className="text-xl lg:text-2xl font-bold text-violet-400">
           CampusPilot AI
         </h1>
 
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="hidden lg:block mt-2 text-sm text-slate-400">
           Placement Dashboard
         </p>
 
@@ -87,17 +69,17 @@ function Sidebar() {
 
       {/* Menu */}
 
-      <nav className="mt-6 flex flex-1 flex-col gap-2 px-4">
+      <nav className="order-last flex w-full gap-2 overflow-x-auto p-3 lg:order-none lg:flex-1 lg:flex-col">
 
         {menus.map((item) => {
           const Icon = item.icon;
 
           return (
             <NavLink
-              key={item.path}
+              end key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-4 py-3 transition ${
+                `flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 transition ${
                   isActive
                     ? "bg-violet-600 text-white"
                     : "hover:bg-slate-800"
@@ -116,11 +98,11 @@ function Sidebar() {
 
       {/* Logout */}
 
-      <div className="border-t border-slate-700 p-4">
+      <div className="ml-auto p-3 lg:ml-0 lg:border-t lg:border-slate-700">
 
         <button
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 font-semibold transition hover:bg-red-700"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 px-3 py-2 font-semibold transition hover:bg-red-700"
         >
           <LogOut size={18} />
           Logout

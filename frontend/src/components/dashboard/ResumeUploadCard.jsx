@@ -5,7 +5,7 @@ import {
 import { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 
-function ResumeUploadCard({ onResumeUploaded }) {
+function ResumeUploadCard({ onResumeUploaded, onRefresh }) {
   const [file, setFile] = useState(null);
   const [uploadedResume, setUploadedResume] = useState(null);
   const [analysis, setAnalysis] = useState(null);
@@ -38,11 +38,8 @@ function ResumeUploadCard({ onResumeUploaded }) {
 
     setUploadedResume(res.data.resume);
 
-if (onResumeUploaded) {
-  onResumeUploaded(res.data.resume);
-}
-
-console.log(res.data);
+    setAnalysis(null);
+    onResumeUploaded?.(res.data.resume);
   } catch (error) {
     alert(
       error.response?.data?.message ||
@@ -62,9 +59,8 @@ const handleAnalyze = async () => {
 
     const res = await analyzeResume(uploadedResume._id);
 
-    console.log(res.data);
-
     setAnalysis(res.data.analysis);
+    onRefresh?.();
 
     alert("Resume analyzed successfully 🚀");
 

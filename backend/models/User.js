@@ -33,6 +33,18 @@ const userSchema = new mongoose.Schema(
       default: false,
     },
 
+    profile: {
+      type: new mongoose.Schema({
+        location: String, phone: String, goal: String, bio: String,
+        linkedin: String, github: String, portfolio: String,
+        technical: [String], soft: [String],
+        education: [{ college: String, degree: String, year: String }],
+        projects: [{ title: String, description: String, link: String }],
+        experience: [{ company: String, role: String, duration: String, description: String }],
+      }, { _id: false }),
+      select: false,
+    },
+    profileUpdates: { type: [Date], select: false },
     avatar: {
       type: String,
       default: "",

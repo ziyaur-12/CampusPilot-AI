@@ -1,11 +1,12 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 function Topbar() {
   const { user } = useAuth();
 
   return (
-    <header className="flex items-center justify-between border-b bg-white px-8 py-5 shadow-sm">
-      <div>
+    <header className="flex items-center justify-between border-b bg-white px-4 py-3 sm:px-8 shadow-sm">
+      <div className="hidden sm:block">
         <h2 className="text-2xl font-bold text-slate-800">
           Dashboard
         </h2>
@@ -15,21 +16,21 @@ function Topbar() {
         </p>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="text-right">
+      <Link to="/dashboard/profile" className="ml-auto flex min-w-0 items-center gap-4">
+        <div className="min-w-0 truncate text-right">
           <h3 className="font-semibold">
             {user?.fullName || "Student"}
           </h3>
 
-          <p className="text-sm text-slate-500">
+          <p className="truncate text-sm text-slate-500">
             {user?.email}
           </p>
         </div>
 
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-600 text-lg font-bold text-white">
+        {user.avatar ? <img src={user.avatar} alt="" className="size-12 rounded-full" /> : <div className="flex shrink-0 h-12 w-12 items-center justify-center rounded-full bg-violet-600 text-lg font-bold text-white">
           {(user?.fullName || "S")[0].toUpperCase()}
-        </div>
-      </div>
+        </div>}
+      </Link>
     </header>
   );
 }

@@ -11,6 +11,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,5 +27,7 @@ jobs:
             frontend/package-lock.json
       - run: npm ci --prefix backend
       - run: npm test --prefix backend
+        env:
+          TEST_MONGO: "1"
       - run: npm ci --prefix frontend
       - run: npm run build --prefix frontend

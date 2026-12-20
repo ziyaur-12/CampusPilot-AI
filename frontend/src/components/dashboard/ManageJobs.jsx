@@ -1,5 +1,6 @@
+import { StatusEditor, StatusFilter } from "./ApplicationTracking";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import useJobs from "../../hooks/useJobs";
 import { closeListing, jobError, resumeUrl, saveListing } from "../../services/jobService";
 import { card, input, primary, secondary, JobInfo, JobState, types, modes } from "./JobUI";
@@ -55,25 +56,33 @@ export function ListingForm({ job, company, done, cancel }) {
 }
 
 function Applicants({ id }) {
+  const [status, setStatus] = useState("");
   const request = useJobs("/" + id + "/applicants");
   if (!request.data) return <JobState request={request} />;
   if (!request.data.length) return <p>No applications yet.</p>;
-  return <ul className="divide-y divide-slate-200">
-    {request.data.map(row => <li key={row._id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+  const rows = request.data.filter(row => !status || status === row.status);
+  return <>
+    <StatusFilter value={status} onChange={setStatus} />
+    {!rows.length && <p>No applicants match this status.</p>}
+    <ul className="divide-y divide-slate-200">
+    {rows.map(row => <li key={row._id} className="flex flex-wrap items-center justify-between gap-3 py-4">
       <div className="min-w-0 break-words">
         <p className="font-semibold">{row.student?.fullName || "Account unavailable"}</p>
         <p className="text-sm">{row.student?.email}</p>
         <p className="text-sm text-slate-500">{row.status} · {new Date(row.createdAt).toLocaleDateString()}</p>
       </div>
       <a className={secondary} href={resumeUrl(id, row._id)}>Download resume</a>
+      <StatusEditor job={id} row={row} reload={request.reload} />
     </li>)}
-  </ul>;
+  </ul></>;
 }
 
 export default function ManageJobs({ company, overview = false }) {
   const request = useJobs("/manage");
   const [editing, setEditing] = useState(null);
-  const [expanded, setExpanded] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const expanded = params.get("job");
+  const setExpanded = id => setParams(id ? { job: id } : {});
   const [error, setError] = useState("");
   const [closing, setClosing] = useState(false);
   const rows = request.data;
@@ -103,7 +112,7 @@ export default function ManageJobs({ company, overview = false }) {
     </div>
     {error && <p role="alert">{error}</p>}
     {!rows.length && <p className={card}>Your published jobs and internships will appear here.</p>}
-    {rows.map(job => <article key={job._id} className={card + " space-y-4"}>
+    {[...rows].sort((a, b) => Number(b._id === expanded) - Number(a._id === expanded)).map(job => <article key={job._id} className={card + " space-y-4"}>
       <JobInfo job={job} />
       <div className="flex flex-wrap gap-2">
         <button className={primary} aria-expanded={expanded === job._id}

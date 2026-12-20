@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { isObjectIdOrHexString } from "mongoose";
 import protect, { requireRole } from "../middleware/authMiddleware.js";
+import { updateStatus, inbox, markRead } from "../controllers/trackingController.js";
 import * as jobs from "../controllers/jobController.js";
 
 const router = Router();
@@ -15,6 +16,9 @@ for (const key of ["id", "application"]) {
 }
 
 router.get("/", student, jobs.list);
+router.get("/inbox", requireRole("student", "recruiter"), inbox);
+router.patch("/inbox/read", requireRole("student", "recruiter"), markRead);
+router.patch("/:id/applicants/:application", recruiter, updateStatus);
 router.get("/manage", recruiter, jobs.manage);
 router.get("/applications", student, jobs.mine);
 router.get("/resumes", student, jobs.resumes);

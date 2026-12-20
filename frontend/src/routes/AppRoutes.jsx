@@ -1,3 +1,4 @@
+import InboxProvider from "../context/InboxContext";
 import { useAuth } from "../hooks/useAuth";
 import RecruiterDashboard from "../pages/dashboard/RecruiterDashboard";
 import AccountHome from "../pages/dashboard/AccountHome";
@@ -22,7 +23,7 @@ function RequireAccount({ role }) {
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to="/account" replace />;
-  return <Outlet />;
+  return role ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
 }
 
 function AppRoutes() {

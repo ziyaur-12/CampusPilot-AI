@@ -100,6 +100,63 @@ test("job portal", { skip: process.env.TEST_MONGO !== "1" }, async t => {
     assert.equal((await request(student, file)).status, 403);
     assert.equal(await (await request(owner, file)).text(), bytes);
   });
+  const inbox = user => read(user, "/inbox");
+  const [applicant] = await read(owner, path + "/applicants");
+  const endpoint = path + "/applicants/" + applicant._id;
+  const update = (status, revision, interview) => request(owner, endpoint, "PATCH", { status, revision, interview });
+  const mark = (user, ids) => request(user, "/inbox/read", "PATCH", { ids });
+  await t.test("recruiter inbox and applicant updates respect ownership", async () => {
+    const [notice] = (await inbox(owner)).notifications;
+    assert.equal(notice.id, applicant._id);
+    assert.equal((await inbox(peer)).notifications.length, 0);
+    await mark(peer, [notice.id]);
+    assert.equal((await inbox(owner)).notifications[0].read, false);
+    assert.equal((await mark(owner, [notice.id])).status, 204);
+    assert.equal((await inbox(owner)).notifications[0].read, true);
+    const action = { status: "Selected", revision: 0 };
+    assert.equal((await request(student, endpoint, "PATCH", action)).status, 403);
+    assert.equal((await request(peer, endpoint, "PATCH", action)).status, 404);
+    assert.equal((await update("Unknown", 0)).status, 400);
+    await Application.collection.updateOne({ job: new mongoose.Types.ObjectId(job._id) },
+      { $unset: { revision: "", history: "" } });
+    const attempts = await Promise.all([update("Shortlisted", 0), update("Shortlisted", 0)]);
+    assert.deepEqual(attempts.map(response => response.status).sort(), [200, 409]);
+    assert.equal((await read(student, "/applications"))[0].history.length, 1);
+    assert.equal((await inbox(other)).notifications.length, 0);
+  });
+  await t.test("interviews validate time and link, reschedule and remove stale slots", async () => {
+    const slot = { at: "2099-06-01T10:30:00+05:30", mode: "Online", location: "https://example.org/meet" };
+    assert.equal((await update("Interview", 1)).status, 400);
+    assert.equal((await update("Interview", 1, { ...slot, at: "2000-01-01T10:00:00Z" })).status, 400);
+    assert.equal((await update("Interview", 1, { ...slot, location: "javascript:alert(1)" })).status, 400);
+    assert.equal((await update("Interview", 1, slot)).status, 200);
+    assert.equal((await inbox(student)).upcoming[0].at, "2099-06-01T05:00:00.000Z");
+    assert.equal((await inbox(owner)).upcoming[0].candidate, student.fullName);
+    assert.equal((await inbox(other)).upcoming.length, 0);
+    assert.equal((await inbox(peer)).upcoming.length, 0);
+    assert.equal((await update("Interview", 2, slot)).status, 409);
+    assert.equal((await update("Interview", 2, { ...slot, mode: "In person", location: "Room 1" })).status, 200);
+    const current = await inbox(student);
+    assert.equal(current.upcoming.length, 1);
+    assert.equal(current.upcoming[0].location, "Room 1");
+    assert.equal((await update("Selected", 3)).status, 200);
+    assert.equal((await inbox(student)).upcoming.length, 0);
+    assert.equal((await inbox(owner)).upcoming.length, 0);
+    const [row] = await read(student, "/applications");
+    assert.equal(row.status, "Selected");
+    assert.deepEqual(row.history.map(event => event.status), ["Shortlisted", "Interview", "Interview", "Selected"]);
+    assert.equal((await update("Rejected", 4)).status, 200);
+  });
+  await t.test("only the recipient can mark individual and bulk notifications read", async () => {
+    const ids = (await inbox(student)).notifications.map(event => event.id);
+    assert.equal(ids.length, 5);
+    await mark(other, ids);
+    assert.equal((await inbox(student)).notifications.some(event => event.read), false);
+    assert.equal((await mark(student, ids.slice(0, 1))).status, 204);
+    assert.equal((await inbox(student)).notifications.filter(event => event.read).length, 1);
+    assert.equal((await mark(student, ids)).status, 204);
+    assert.equal((await inbox(student)).notifications.every(event => event.read), true);
+  });
   await t.test("closed and expired listings stop accepting applications", async () => {
     assert.equal((await request(peer, path + "/close", "PATCH")).status, 404);
     assert.equal((await request(owner, path + "/close", "PATCH")).status, 200);

@@ -1,5 +1,6 @@
+import { StatusFilter, Timeline } from "../../components/dashboard/ApplicationTracking";
 import { useRef, useState } from "react";
-import { Link, NavLink, useParams, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useLocation, useParams, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { card, input, primary, secondary, JobInfo, JobState, modes, types } from "../../components/dashboard/JobUI";
 import useJobs from "../../hooks/useJobs";
@@ -154,19 +155,33 @@ function Detail({ id }) {
 }
 
 function Applications() {
+  const [params, setParams] = useSearchParams();
+  const focus = params.get("application");
+  const status = params.get("status") || "";
   const request = useJobs("/applications");
   if (!request.data) return <JobState request={request} />;
   if (!request.data.length) return <p className={card}>Your applications will appear here after you apply.</p>;
-  return request.data.map(({ _id, job, resume, status, createdAt }) => <article key={_id} className={card + " space-y-4"}>
-    {job && <JobInfo job={job} />}
-    <p className="font-semibold text-teal-700">{status} · {new Date(createdAt).toLocaleString()}</p>
-    <p className="break-all text-sm">Resume · {resume?.originalName || resume?.fileName || "Unavailable"}</p>
-    {job && <Link className={secondary} to={"/dashboard/jobs/" + job._id}>View details</Link>}
-  </article>);
+  const rows = request.data.filter(row => focus ? row._id === focus : !status || row.status === status);
+  return <>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {focus ? <button className={secondary} onClick={() => setParams({})}>All applications</button> :
+        <StatusFilter value={status} onChange={next => setParams(next ? { status: next } : {})} />}
+      <button className={secondary} onClick={request.reload}>Refresh</button>
+    </div>
+    {!rows.length && <p>No matching applications.</p>}
+    {rows.map(row => <article key={row._id} className={card + " space-y-4"}>
+      {row.job && <JobInfo job={row.job} />}
+      <p className="font-semibold text-teal-700">Current status · {row.status}</p>
+      <p className="break-all text-sm">Resume · {row.resume?.originalName || row.resume?.fileName || "Unavailable"}</p>
+      <Timeline row={row} />
+      {row.job && <Link className={secondary} to={"/dashboard/jobs/" + row.job._id}>View details</Link>}
+    </article>)}
+  </>;
 }
 
 export default function Jobs({ view }) {
   const { id } = useParams();
+  const location = useLocation();
   return <DashboardLayout>
     <div className="mx-auto max-w-6xl space-y-5">
       <h1 className="text-3xl font-bold">{id ? "Job details" : view === "applications" ? "My applications" : view === "saved" ? "Saved jobs" : "Jobs and internships"}</h1>
@@ -174,7 +189,7 @@ export default function Jobs({ view }) {
         {[["jobs", "Browse"], ["saved", "Saved jobs"], ["applications", "My applications"]].map(([path, label]) =>
           <NavLink key={path} className={({ isActive }) => isActive ? primary : secondary} to={"/dashboard/" + path}>{label}</NavLink>)}
       </nav>
-      {id ? <Detail key={id} id={id} /> : view === "applications" ? <Applications /> : <Browse saved={view === "saved"} />}
+      {id ? <Detail key={id} id={id} /> : view === "applications" ? <Applications key={location.state?.fromInbox ? location.key : "list"} /> : <Browse saved={view === "saved"} />}
     </div>
   </DashboardLayout>;
 }

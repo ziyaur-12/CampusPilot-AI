@@ -1,3 +1,4 @@
+import { Notifications } from "./Notifications";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -16,7 +17,8 @@ function Topbar() {
         </p>
       </div>
 
-      <Link to="/dashboard/profile" className="ml-auto flex min-w-0 items-center gap-4">
+      <div className="ml-auto mr-4"><Notifications /></div>
+      <Link to="/dashboard/profile" className="flex min-w-0 items-center gap-4">
         <div className="min-w-0 truncate text-right">
           <h3 className="font-semibold">
             {user?.fullName || "Student"}

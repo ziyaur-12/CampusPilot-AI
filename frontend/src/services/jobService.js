@@ -7,3 +7,5 @@ export const bookmark = job => api.request({ method: job.saved ? "delete" : "put
 export const apply = (id, resumeId) => api.post("/jobs/" + id + "/apply", { resumeId });
 export const resumeUrl = (job, application) => api.getUri({ url: "/jobs/" + job + "/applicants/" + application + "/resume" });
 export const jobError = err => err.response?.data?.message || "Request failed. Please try again.";
+
+export const updateApplicant = (job, id, body) => api.patch("/jobs/" + job + "/applicants/" + id, body);

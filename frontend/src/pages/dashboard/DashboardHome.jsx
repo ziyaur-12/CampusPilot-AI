@@ -1,3 +1,4 @@
+import { Upcoming } from "../../components/dashboard/Notifications";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -43,6 +44,7 @@ export default function DashboardHome() {
               <StatCard title="Latest ATS score" value={stats.ats == null ? "—" : stats.ats + "%"} color="text-violet-700" />
               <StatCard title="Latest job match" value={stats.match == null ? "—" : stats.match + "%"} color="text-teal-700" />
             </div>
+            <Upcoming />
             <section className="rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="mb-3 text-xl font-bold">Recent activity</h2>
               <ul className="divide-y divide-slate-100">

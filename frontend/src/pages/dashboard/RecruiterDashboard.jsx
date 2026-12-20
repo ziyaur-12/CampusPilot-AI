@@ -1,5 +1,6 @@
+import { Notifications, Upcoming } from "../../components/dashboard/Notifications";
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Building2, LogOut, Pencil } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { getRecruiter } from "../../services/recruiterService";
@@ -25,6 +26,7 @@ export function Overview({ data }) {
       </Link>
     </div>
     <ManageJobs overview />
+    <Upcoming />
     <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
       <div className="flex flex-wrap items-center gap-5">
         {p.logo ? <img className="size-20 rounded-xl" alt="Company logo" src={p.logo} /> :
@@ -76,6 +78,7 @@ export function Overview({ data }) {
 export default function RecruiterDashboard({ editing = false, managing = false }) {
   const { setUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -116,13 +119,14 @@ export default function RecruiterDashboard({ editing = false, managing = false }
           <NavLink to="/recruiter/jobs" className={tab}>Jobs</NavLink>
           <NavLink to="/recruiter/profile" className={tab}>Recruiter profile</NavLink>
         </div>
+        <Notifications />
         <button onClick={signOut} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm"><LogOut size={16} /> Sign out</button>
       </nav>
     </header>
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8">
       {error && <p role="alert" className="mb-4 text-red-700">{error} {!data && <button className="underline" onClick={() => setRetry(n => n + 1)}>Retry</button>}</p>}
       {!data ? !error && <p role="status">Loading recruiter profile...</p> :
-        managing ? <ManageJobs company={data.profile.company} /> :
+        managing ? <ManageJobs key={location.state?.fromInbox ? location.key : "manage"} company={data.profile.company} /> :
         editing ? <RecruiterForm data={data} onSaved={saved} /> : <Overview data={data} />}
     </main>
   </div>;

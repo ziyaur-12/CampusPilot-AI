@@ -142,14 +142,14 @@ export async function apply(req, res) {
 
 export async function mine(req, res) {
   const rows = await Application.find({ student: req.user._id }).sort({ createdAt: -1 })
-    .populate("job", "-recruiter").populate("resume", "originalName fileName").lean();
+    .select("-recruiterReadAt").populate("job", "-recruiter").populate("resume", "originalName fileName").lean();
   res.json(rows.map(row => ({ ...row, job: row.job && view(row.job) })));
 }
 
 export async function applicants(req, res) {
   if (!await Job.exists(owned(req))) return missing(res);
   res.json(await Application.find({ job: req.params.id }).sort({ createdAt: -1 })
-    .select("status createdAt student").populate("student", "fullName email"));
+    .select("status createdAt student interview revision").populate("student", "fullName email"));
 }
 
 export async function download(req, res) {

@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+test("learning views", async t => {
+  const vite = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true }, appType: "custom",
+  });
+  t.after(() => vite.close());
+  const { Roadmap, Quiz } = await vite.ssrLoadModule("/src/pages/dashboard/Learning.jsx");
+  await t.test("roadmap shows exercises, project and company preparation", () => {
+    const plan = { goal: "Engineer", company: "Example", strengths: ["CSS"], gaps: ["Testing"],
+      tasks: [{ _id: "t", week: 1, topic: "Testing", exercise: "Add a unit test", done: true }],
+      projects: [{ _id: "p", title: "Library", brief: "Build a catalog" }], companyPrep: ["Practice debugging"] };
+    const html = renderToStaticMarkup(createElement(Roadmap, { plan }));
+    for (const text of ["1/1 complete", "Add a unit test", "Build a catalog", "Prepare for Example", "Practice debugging"]) {
+      assert.ok(html.includes(text));
+    }
+  });
+  await t.test("quiz renders feedback only after submission including a zero score", () => {
+    const question = { prompt: "Question", options: ["A", "B", "C", "D"], correct: 1, explanation: "Reason" };
+    const quiz = { topic: "Git", questions: [question] };
+    const render = props => renderToStaticMarkup(createElement(Quiz, { quiz: props }));
+    assert.doesNotMatch(render(quiz), /Reason/);
+    const result = render({ ...quiz, score: 0, answers: [0] });
+    assert.match(result, /Score 0 \/ 5/);
+    assert.match(result, /Correct answer · B/);
+  });
+});

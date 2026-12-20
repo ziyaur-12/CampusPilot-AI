@@ -44,6 +44,13 @@ export default function DashboardHome() {
               <StatCard title="Latest ATS score" value={stats.ats == null ? "—" : stats.ats + "%"} color="text-violet-700" />
               <StatCard title="Latest job match" value={stats.match == null ? "—" : stats.match + "%"} color="text-teal-700" />
             </div>
+            <Link to="/dashboard/learning" className="block rounded-2xl border border-violet-200 bg-violet-50 p-5">
+              <h2 className="text-lg font-bold text-violet-900">AI Learning →</h2>
+              <p className="mt-1 break-words text-sm text-slate-700">{stats.learning?.goal ?
+                stats.learning.goal + " · " + stats.learning.done + " of " + stats.learning.total + " weeks complete" :
+                "Build a study plan, ask your mentor or take a practice quiz."}</p>
+              {stats.learning?.score != null && <p className="text-sm">Practice score · {stats.learning.score}/5</p>}
+            </Link>
             <Upcoming />
             <section className="rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="mb-3 text-xl font-bold">Recent activity</h2>

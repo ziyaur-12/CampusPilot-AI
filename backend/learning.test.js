@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import express from "express";
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+import User from "./models/User.js";
+import learning from "./routes/learningRoutes.js";
+import studentRoutes from "./routes/studentRoutes.js";
+import token from "./utils/generateToken.js";
+
+test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }, async t => {
+  process.env.JWT_SECRET = randomUUID();
+  process.env.GROQ_API_KEY = "mock";
+  const db = "campuspilot_learning_test_" + randomUUID();
+  await mongoose.connect("mongodb://127.0.0.1:27017/" + db, { serverSelectionTimeoutMS: 3500 });
+  t.after(async () => {
+    if (mongoose.connection.name === db) await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+  });
+  const app = express();
+  app.use(express.json(), cookieParser());
+  app.use("/learning", learning);
+  app.use("/student", studentRoutes);
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const local = globalThis.fetch;
+  let prompt, reply;
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    prompt = JSON.parse(JSON.parse(options.body).messages[1].content);
+    return Response.json({ choices: [{ message: { content: reply } }] });
+  });
+  const [one, two, recruiter] = await User.create(["student", "student", "recruiter"].map((role, i) =>
+    ({ role, fullName: "Private Name", email: i + "@example.org", password: "fixture",
+      profile: { goal: "Developer", technical: ["JS"], phone: "123456789" } })));
+  const call = (user, path = "", body, method = body ? "POST" : "GET") =>
+    local("http://127.0.0.1:" + server.address().port + (path === "/dashboard" ? "/student" : "/learning") + path,
+      { method, headers: { cookie: "token=" + token(user._id), "content-type": "application/json" }, body: JSON.stringify(body) });
+  async function json(...args) {
+    const response = await call(...args);
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+
+  await t.test("private mentor context, persisted follow-ups and clearing", async () => {
+    assert.equal((await call(recruiter)).status, 403);
+    assert.equal((await call(one, "/chat", { question: " " })).status, 400);
+    reply = "Use a loop.";
+    await json(one, "/chat", { question: "How to iterate?" });
+    assert.deepEqual(prompt.profile, { goal: "Developer", skills: ["JS"] });
+    await json(one, "/chat", { question: "Example?" });
+    assert.equal(prompt.recent[0].answer, reply);
+    assert.equal((await json(one)).chat.length, 2);
+    assert.equal((await json(two)).chat.length, 0);
+    await json(one, "/chat", undefined, "DELETE");
+    assert.equal((await json(one)).chat.length, 0);
+  });
+
+  await t.test("plan validation, ownership and progress after reload", async () => {
+    const body = { goal: "Developer", skills: ["JS"], weeks: 2, company: "Sample" };
+    reply = JSON.stringify({ strengths: ["JS"], gaps: ["SQL"], companyPrep: ["Practice joins"],
+      tasks: ["SQL", "Testing"].map(topic => ({ topic, exercise: "Build a demo" })),
+      projects: ["Tracker", "Calendar"].map(title => ({ title, brief: "Write tests" })) });
+    const { plans } = await json(one, "/plans", body);
+    const path = "/tasks/" + plans[0].tasks[0]._id;
+    assert.equal((await call(two, path, { done: true }, "PATCH")).status, 404);
+    await json(one, path, { done: true }, "PATCH");
+    assert.equal((await json(one)).plans[0].tasks[0].done, true);
+    assert.equal((await json(one, "/dashboard")).learning.done, 1);
+    reply = "{}";
+    assert.equal((await call(one, "/plans", body)).status, 502);
+    assert.equal((await json(one)).plans.length, 1);
+    await json(one, path, { done: false }, "PATCH");
+    assert.equal((await json(one)).plans[0].tasks[0].done, false);
+  });
+
+  await t.test("quiz hides answers until grading and rejects repeat or foreign submissions", async () => {
+    reply = JSON.stringify({ questions: Array.from({ length: 5 }, (_, i) => ({
+      prompt: "Question " + i, options: ["A", "B", "C", "D"], correct: i % 4, explanation: "Reason",
+    })) });
+    const { quiz } = await json(one, "/quiz", { topic: "JS", difficulty: "Beginner" });
+    assert.equal(quiz.questions[0].correct, undefined);
+    assert.equal((await json(one)).quiz.questions[0].explanation, undefined);
+    const path = "/quiz/" + quiz._id + "/submit";
+    const answers = [0, 1, 2, 3, 1];
+    assert.equal((await call(two, path, { answers })).status, 409);
+    assert.equal((await call(one, path, { answers, score: 5 })).status, 400);
+    assert.equal((await json(one, path, { answers })).quiz.score, 4);
+    assert.equal((await json(one, "/dashboard")).learning.score, 4);
+    assert.equal((await call(one, path, { answers })).status, 409);
+    delete process.env.GROQ_API_KEY;
+    assert.equal((await call(one, "/chat", { question: "Help" })).status, 503);
+    assert.equal((await json(one)).quiz.questions[0].explanation, "Reason");
+  });
+});

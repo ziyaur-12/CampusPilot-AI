@@ -1,3 +1,4 @@
+import Learning from "../models/Learning.js";
 import { z } from "zod";
 import User from "../models/User.js";
 import Application from "../models/Application.js";
@@ -77,7 +78,7 @@ export async function saveProfile(req, res) {
 
 export async function getDashboard(req, res) {
   const owner = { user: req.user._id };
-  const [user, count, uploads, analyses, matches, applications] = await Promise.all([
+  const [user, count, uploads, analyses, matches, applications, learning] = await Promise.all([
     User.findById(owner.user).select("+profile +profileUpdates -password"),
     Resume.countDocuments(owner),
     Resume.find(owner).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
@@ -86,7 +87,9 @@ export async function getDashboard(req, res) {
     Resume.find({ ...owner, "jobMatch.analyzedAt": { $ne: null } })
       .sort({ "jobMatch.analyzedAt": -1 }).limit(8).select("jobMatch.matchScore jobMatch.analyzedAt").lean(),
     Application.find({ student: owner.user }).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
+    Learning.findOne({ student: owner.user }).select({ plans: { $slice: -1 }, "quiz.score": 1 }).lean(),
   ]);
+  const plan = learning?.plans?.at(-1);
   const activity = [
     ...user.profileUpdates.map(at => ({ at, label: "Profile saved" })),
     ...applications.map(row => ({ at: row.createdAt, label: "Job application submitted" })),
@@ -97,6 +100,8 @@ export async function getDashboard(req, res) {
   ].filter(item => item.at).sort((a, b) => b.at - a.at).slice(0, 8);
   res.json({
     progress: progress(profileData(user)), count, activity,
+    learning: { goal: plan?.goal, total: plan?.tasks.length, done: plan?.tasks.filter(task => task.done).length,
+      score: learning?.quiz?.score },
     ats: analyses[0]?.analysis.atsScore ?? null,
     match: matches[0]?.jobMatch.matchScore ?? null,
   });

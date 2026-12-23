@@ -10,6 +10,16 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("interview report and voice fallback", async () => {
+    const { Report } = await vite.ssrLoadModule("/src/pages/dashboard/Interviews.jsx");
+    const { default: Voice } = await vite.ssrLoadModule("/src/components/dashboard/InterviewVoice.jsx");
+    const row = { score: 80, strengths: ["Clear"], weaknesses: ["Examples"], nextSteps: ["Practice"],
+      questions: ["Explain SQL"], answers: ["My answer"], feedback: [{ points: 8, advice: "Show a query" }] };
+    const html = renderToStaticMarkup(createElement(Report, { row }));
+    assert.match(html, /80\/100/);
+    assert.match(html, /Show a query/);
+    assert.match(renderToStaticMarkup(createElement(Voice)), /Type your answer/);
+  });
   const { Roadmap, Quiz } = await vite.ssrLoadModule("/src/pages/dashboard/Learning.jsx");
   await t.test("roadmap shows exercises, project and company preparation", () => {
     const plan = { goal: "Engineer", company: "Example", strengths: ["CSS"], gaps: ["Testing"],

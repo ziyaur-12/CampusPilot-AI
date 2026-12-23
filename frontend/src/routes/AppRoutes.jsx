@@ -1,3 +1,4 @@
+import Interviews from "../pages/dashboard/Interviews";
 import Learning from "../pages/dashboard/Learning";
 import InboxProvider from "../context/InboxContext";
 import { useAuth } from "../hooks/useAuth";
@@ -49,6 +50,7 @@ function AppRoutes() {
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/interviews" element={<Interviews />} />
         <Route path="/dashboard/learning" element={<Learning />} />
         <Route path="/dashboard/jobs" element={<Jobs />} />
         <Route path="/dashboard/jobs/:id" element={<Jobs />} />

@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 7 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 8 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -12,6 +12,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Recruiter dashboard | Company logo, business details, recruiter contact information, profile completion, target roles, hiring type and work mode. |
 | Job portal | Search and filter listings, save jobs, apply with a PDF, review applications and download submitted resumes as the listing owner. |
 | Application tracking | Status filters, application timelines, interview scheduling, upcoming interviews and private in-app notifications for both roles. |
+| Mock interviews | Technical, HR and resume practice with optional voice controls, saved answers and question-level feedback. |
 | AI Learning | Role-based skill analysis, weekly plans, company practice, project ideas, mentor chat and scored quizzes. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
@@ -134,6 +135,17 @@ MongoDB retains the five most recent plans, the latest quiz and up to 30 chat ex
 
 Company practice is generated from the supplied name and role without live hiring data. Check employer requirements and AI explanations independently.
 
+## Mock interviews
+
+Students can open **Mock interviews** at `/dashboard/interviews`.
+
+1. Choose Technical, HR or Resume, enter the target role and select a difficulty. Add a company for tailored practice. Questions are AI-generated practice material, not official company questions.
+2. For resume practice, choose one of your uploaded resumes or upload a text-based PDF up to 5 MB. New uploads are saved with your resumes. The server sends up to 8,000 characters of extracted text to Groq for question generation.
+3. Answer five questions. Type or use **Dictate answer** where available. Stop dictation, check the transcript and save each answer before leaving. **Interview history** reopens a session at the first unanswered question.
+4. Review or edit saved answers, then select **Finish and get feedback**. Groq evaluates the submitted text. The backend adds five scores out of ten and doubles the sum for a score out of 100. Reopen completed reports to review answers, feedback, strengths, weaknesses and suggested next steps.
+
+The app saves interview text and reports in MongoDB. Browser speech features depend on browser support and microphone permissions. Dictation uses Indian English and may send audio to the browser's speech provider. CampusPilot does not store audio. The score reflects answer content only and is a practice estimate. Reading saved reports and saving answers do not require Groq calls.
+
 ## Build a resume
 
 1. Open **Resume Builder** from the student dashboard. **Import profile** fills blank contact fields and an empty summary, merges skills and populates empty education, experience and project sections. Later profile edits do not automatically change your draft.
@@ -187,6 +199,9 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 | POST | `/learning/plans` | Generate a plan from goal, company, skills and weeks |
 | PATCH | `/learning/tasks/:id` | Update the signed-in student's task completion |
 | POST | `/learning/quiz`, `/learning/quiz/:id/submit` | Generate a quiz or submit five zero-based answer indices |
+| GET, POST | `/interviews` | Student history and new mock interview generation |
+| PUT | `/interviews/:id/answers` | Save answers with the current revision |
+| POST | `/interviews/:id/evaluate` | Evaluate five saved answers with the current revision |
 | POST | `/resume/upload` | Student, multipart field `resume` |
 | POST | `/resume/analyze` | Student, JSON field `resumeId` |
 | POST | `/resume/match` | Student, JSON fields `resumeId` and `jobDescription` |
@@ -210,7 +225,7 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
-Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
+Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. Interview tests cover ownership, resuming sessions, stale edits, grading retries, report rendering and the typed fallback. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
 
@@ -223,6 +238,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 5 | Job posting, search and applications | Complete |
 | 6 | Application tracking and notifications | Complete |
 | 7 | AI learning and career guidance | Complete |
-| 8 | Mock interviews and assessments | Next |
-| 9 | Admin panel | Planned |
+| 8 | Mock interviews and assessments | Complete |
+| 9 | Admin panel | Next |
 | 10 | End-to-end testing, responsive review and deployment | Planned |

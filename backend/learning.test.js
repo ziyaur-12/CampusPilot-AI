@@ -1,3 +1,5 @@
+import interviews from "./routes/interviewRoutes.js";
+import Resume from "./models/Resume.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -21,6 +23,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
   });
   const app = express();
   app.use(express.json(), cookieParser());
+  app.use("/learning/interviews", interviews);
   app.use("/learning", learning);
   app.use("/student", studentRoutes);
   const server = app.listen(0, "127.0.0.1");
@@ -43,6 +46,39 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal(response.status, 200);
     return response.json();
   }
+
+  await t.test("mock interview ownership, resume selection and report scoring", async () => {
+    const settings = { role: "Developer", type: "Resume", difficulty: "Beginner", company: "Example" };
+    assert.equal((await call(recruiter, "/interviews")).status, 403);
+    assert.equal((await call(one, "/interviews", settings)).status, 400);
+    const resume = await Resume.create({ user: two._id, fileName: "private.pdf", filePath: "fixture" });
+    assert.equal((await call(one, "/interviews", { ...settings, resumeId: resume._id })).status, 404);
+    const questions = Array.from({ length: 5 }, (_, i) => "Question " + i);
+    reply = JSON.stringify({ questions });
+    const created = await call(one, "/interviews", { ...settings, type: "Technical" });
+    assert.equal(created.status, 201);
+    assert.equal(prompt.company, "Example");
+    const initial = await created.json();
+    const base = "/interviews/" + initial._id;
+    const answers = questions.map(q => "Answer " + q);
+    const first = { revision: initial.__v, answers: answers.slice(0, 1) };
+    assert.equal((await call(two, base + "/answers", first, "PUT")).status, 404);
+    const partial = await json(one, base + "/answers", first, "PUT");
+    assert.equal((await call(one, base + "/answers", first, "PUT")).status, 409);
+    assert.equal((await call(one, base + "/evaluate", { revision: partial.__v })).status, 400);
+    assert.equal((await json(one, "/interviews"))[0].answers.length, 1);
+    const saved = await json(one, base + "/answers", { revision: partial.__v, answers }, "PUT");
+    reply = "{}";
+    const body = { revision: saved.__v };
+    assert.equal((await call(one, base + "/evaluate", body)).status, 502);
+    reply = JSON.stringify({ feedback: questions.map(() => ({ points: 7, advice: "Add an example" })),
+      strengths: ["Clarity"], weaknesses: ["Detail"], nextSteps: ["Explain a project"], score: 100 });
+    const report = await json(one, base + "/evaluate", body);
+    assert.equal(report.score, 70);
+    assert.equal((await json(two, "/interviews")).length, 0);
+    assert.equal((await call(one, base + "/evaluate", body)).status, 409);
+    assert.equal((await json(one, "/interviews"))[0].feedback.length, 5);
+  });
 
   await t.test("private mentor context, persisted follow-ups and clearing", async () => {
     assert.equal((await call(recruiter)).status, 403);

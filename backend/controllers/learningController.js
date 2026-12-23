@@ -1,3 +1,4 @@
+import { trackCompletion } from "../utils/trackCompletion.js";
 import { z } from "zod";
 import Groq from "groq-sdk";
 import Learning from "../models/Learning.js";
@@ -36,7 +37,7 @@ async function ask(res, instruction, data, schema) {
   }
   try {
     const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 35000, maxRetries: 0 });
-    const response = await groq.chat.completions.create({
+    const response = await trackCompletion(groq, "Learning", {
       model: "llama-3.3-70b-versatile", temperature: 0.3,
       max_tokens: schema ? 2000 : 700,
       ...(schema && { response_format: { type: "json_object" } }),

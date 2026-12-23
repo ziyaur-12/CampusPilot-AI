@@ -43,11 +43,11 @@ function present(user) {
     "Hiring type": profile.hiringType,
   };
   const missing = Object.keys(fields).filter(label => !fields[label]);
-  return { profile, email: user.email, savedAt: savedAt || null,
+  return { profile, verified: user.isVerified, companyVerified: user.companyVerified, email: user.email, savedAt: savedAt || null,
     missing, percent: Math.round(100 * (1 - missing.length / Object.keys(fields).length)) };
 }
 
-const selection = "fullName email +recruiter";
+const selection = "fullName email isVerified companyVerified +recruiter";
 const owner = req => ({ _id: req.user._id, role: "recruiter" });
 
 export async function getProfile(req, res) {
@@ -63,8 +63,17 @@ export async function updateProfile(req, res) {
     return res.status(400).json({ message: "Check " + (issue.path[0] || "profile") + ". " + issue.message });
   }
   const { fullName, ...details } = result.data;
-  const user = await User.findOneAndUpdate(owner(req),
-    { $set: { fullName, recruiter: { ...details, savedAt: new Date() } } },
+  const previous = await User.findOne(owner(req)).select("+recruiter");
+  if (!previous) return res.sendStatus(404);
+  const changes = { fullName, recruiter: { ...details, savedAt: new Date() } };
+  if (previous.fullName !== fullName || ["phone", "linkedin", "designation", "company"].some(k => previous.recruiter?.[k] !== details[k])) {
+    changes.isVerified = false;
+  }
+  if (["company", "website", "location", "industry", "logo", "about", "size"].some(k => previous.recruiter?.[k] !== details[k])) {
+    changes.companyVerified = false;
+  }
+  const user = await User.findOneAndUpdate({ ...owner(req), updatedAt: previous.updatedAt },
+    { $set: changes },
     { returnDocument: "after", runValidators: true }).select(selection);
   if (!user) return res.sendStatus(404);
   res.json(present(user));

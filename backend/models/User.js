@@ -28,6 +28,9 @@ const userSchema = new mongoose.Schema(
       default: "student",
     },
 
+    blocked: { type: Boolean, default: false },
+    sessionVersion: { type: Number, default: 0 },
+    companyVerified: { type: Boolean, default: false },
     isVerified: {
       type: Boolean,
       default: false,

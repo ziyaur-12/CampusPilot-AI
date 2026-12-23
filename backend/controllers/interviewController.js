@@ -1,3 +1,4 @@
+import { trackCompletion } from "../utils/trackCompletion.js";
 import { readFile } from "node:fs/promises";
 import pdf from "pdf-parse/lib/pdf-parse.js";
 import Groq from "groq-sdk";
@@ -26,7 +27,7 @@ async function generate(res, task, input, schema) {
   }
   try {
     const client = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 40000, maxRetries: 0 });
-    const response = await client.chat.completions.create({
+    const response = await trackCompletion(client, "Interviews", {
       model: "llama-3.3-70b-versatile", temperature: 0.25, max_tokens: 2000,
       response_format: { type: "json_object" },
       messages: [

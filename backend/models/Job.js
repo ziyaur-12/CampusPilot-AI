@@ -11,6 +11,7 @@ const jobSchema = new mongoose.Schema({
   skills: [String],
   description: String,
   deadline: Date,
+  hidden: { type: Boolean, default: false },
   closed: { type: Boolean, default: false },
 }, { timestamps: true });
 

@@ -1,3 +1,4 @@
+import Admin from "../pages/dashboard/Admin";
 import Interviews from "../pages/dashboard/Interviews";
 import Learning from "../pages/dashboard/Learning";
 import InboxProvider from "../context/InboxContext";
@@ -25,7 +26,7 @@ function RequireAccount({ role }) {
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to="/account" replace />;
-  return role ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
+  return role && role !== 'admin' ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
 }
 
 function AppRoutes() {
@@ -44,6 +45,7 @@ function AppRoutes() {
       <Route element={<RequireAccount />}>
         <Route path="/account" element={<AccountHome />} />
       </Route>
+      <Route element={<RequireAccount role="admin" />}><Route path="/admin" element={<Admin />} /></Route>
       <Route element={<RequireAccount role="recruiter" />}>
         <Route path="/recruiter" element={<RecruiterDashboard />} />
         <Route path="/recruiter/jobs" element={<RecruiterDashboard managing />} />

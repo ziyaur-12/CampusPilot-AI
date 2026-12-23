@@ -18,7 +18,11 @@ const listing = z.strictObject({
     .transform(day => day ? new Date(day + "T23:59:59.999+05:30") : null)
     .refine(value => !value || value > new Date(), "Choose today or a later date."),
 });
-const open = () => ({ closed: false, $or: [{ deadline: null }, { deadline: { $gt: new Date() } }] });
+async function visible() {
+  const blocked = await User.distinct("_id", { role: "recruiter", blocked: true });
+  return { hidden: { $ne: true }, recruiter: { $nin: blocked } };
+}
+const open = () => ({ hidden: { $ne: true }, closed: false, $or: [{ deadline: null }, { deadline: { $gt: new Date() } }] });
 const owned = req => ({ _id: req.params.id, recruiter: req.user._id });
 const missing = res => res.status(404).json({ message: "Listing or application not found." });
 const invalid = (res, result) => {
@@ -27,7 +31,7 @@ const invalid = (res, result) => {
 };
 function view(job) {
   const { recruiter, __v, ...fields } = job;
-  return { ...fields, closed: job.closed || Boolean(job.deadline && job.deadline <= new Date()) };
+  return { ...fields, closed: Boolean(job.hidden) || job.closed || Boolean(job.deadline && job.deadline <= new Date()) };
 }
 
 export async function publish(req, res) {
@@ -84,6 +88,7 @@ export async function list(req, res) {
   const { q, location, workMode, jobType, saved, page } = result.data;
   const ids = await savedIds(req.user._id);
   const query = saved === "true" ? { _id: { $in: ids } } : open();
+  Object.assign(query, await visible());
   if (workMode) query.workMode = workMode;
   if (jobType) query.jobType = jobType;
   if (location) query.location = literal(location);
@@ -99,7 +104,7 @@ export async function list(req, res) {
 }
 
 export async function details(req, res) {
-  const job = await Job.findById(req.params.id).lean();
+  const job = await Job.findOne({ _id: req.params.id, ...await visible() }).lean();
   if (!job) return missing(res);
   const ids = await savedIds(req.user._id);
   const applied = await Application.exists({ student: req.user._id, job: job._id });
@@ -108,7 +113,7 @@ export async function details(req, res) {
 
 export async function bookmark(req, res) {
   const saved = req.method === "PUT";
-  if (saved && !await Job.exists({ _id: req.params.id, ...open() })) return missing(res);
+  if (saved && !await Job.exists({ _id: req.params.id, ...open(), ...await visible() })) return missing(res);
   await User.updateOne({ _id: req.user._id }, { [saved ? "$addToSet" : "$pull"]: { savedJobs: req.params.id } });
   res.json({ saved });
 }
@@ -128,7 +133,7 @@ export async function apply(req, res) {
   } catch {
     return res.status(400).json({ message: "This file is unavailable. Upload a new PDF." });
   }
-  if (!await Job.exists({ _id: req.params.id, ...open() })) {
+  if (!await Job.exists({ _id: req.params.id, ...open(), ...await visible() })) {
     return res.status(409).json({ message: "This job is no longer accepting applications." });
   }
   try {
@@ -142,7 +147,7 @@ export async function apply(req, res) {
 
 export async function mine(req, res) {
   const rows = await Application.find({ student: req.user._id }).sort({ createdAt: -1 })
-    .select("-recruiterReadAt").populate("job", "-recruiter").populate("resume", "originalName fileName").lean();
+    .select("-recruiterReadAt").populate({ path: "job", select: "-recruiter", match: await visible() }).populate("resume", "originalName fileName").lean();
   res.json(rows.map(row => ({ ...row, job: row.job && view(row.job) })));
 }
 

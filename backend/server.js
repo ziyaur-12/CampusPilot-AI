@@ -1,3 +1,4 @@
+import adminRoutes from "./routes/adminRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
 import learningRoutes from "./routes/learningRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
@@ -37,6 +38,7 @@ app.use(cookieParser());
 // Routes
 app.use("/api/interviews", interviews);
 app.use("/api/learning", learningRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/recruiter", recruiterRoutes);
 app.use("/api/student", studentRoutes);

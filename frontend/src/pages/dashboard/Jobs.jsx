@@ -170,7 +170,7 @@ function Applications() {
     </div>
     {!rows.length && <p>No matching applications.</p>}
     {rows.map(row => <article key={row._id} className={card + " space-y-4"}>
-      {row.job && <JobInfo job={row.job} />}
+      {row.job ? <JobInfo job={row.job} /> : <p>Listing unavailable</p>}
       <p className="font-semibold text-teal-700">Current status · {row.status}</p>
       <p className="break-all text-sm">Resume · {row.resume?.originalName || row.resume?.fileName || "Unavailable"}</p>
       <Timeline row={row} />

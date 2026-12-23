@@ -1,3 +1,4 @@
+import { trackCompletion } from "../utils/trackCompletion.js";
 import fs from "fs";
 import pdfParse from "pdf-parse/lib/pdf-parse.js";
 import Resume from "../models/Resume.js";
@@ -40,7 +41,7 @@ export const analyzeResume = async (req, res) => {
 
 const prompt = ATS_PROMPT(resumeText);
 
-const completion = await groq.chat.completions.create({
+const completion = await trackCompletion(groq, "Resume analysis and matching", {
   model: "llama-3.3-70b-versatile",
   messages: [
     {
@@ -123,7 +124,7 @@ export const matchResume = async (req, res) => {
     );
 
     // Groq Response
-    const completion = await groq.chat.completions.create({
+    const completion = await trackCompletion(groq, "Resume analysis and matching", {
       model: "llama-3.3-70b-versatile",
       messages: [
         {

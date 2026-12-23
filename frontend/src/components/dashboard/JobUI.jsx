@@ -7,7 +7,7 @@ export const types = ["Internship", "Full-time"];
 
 export function Deadline({ job }) {
   return <span className={job.closed ? "text-red-700" : "text-slate-600"}>
-    {job.closed ? "Closed" : job.deadline ?
+    {job.hidden ? "Hidden by admin" : job.closed ? "Closed" : job.deadline ?
       "Apply by " + new Date(job.deadline).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }) + " IST" :
       "Open until filled"}
   </span>;

@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 8 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 9 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -14,6 +14,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Application tracking | Status filters, application timelines, interview scheduling, upcoming interviews and private in-app notifications for both roles. |
 | Mock interviews | Technical, HR and resume practice with optional voice controls, saved answers and question-level feedback. |
 | AI Learning | Role-based skill analysis, weekly plans, company practice, project ideas, mentor chat and scored quizzes. |
+| Admin panel | Account access, recruiter and company verification, listing moderation, application statistics and Groq usage. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
@@ -103,7 +104,7 @@ Each recruiter account has its own private company profile. Recruiters at the sa
 3. Select an uploaded resume or upload a new PDF up to 5 MB. For a builder draft, download the PDF first. **Submit application** shares your name, account email and selected PDF with the listing owner.
 4. Review **My applications** at `/dashboard/applications`. Each student can apply once per job. Applications start as **Applied**.
 
-Uploaded PDFs use local disk storage. Keep the backend uploads directory private and persistent. Company names are recruiter-provided and are not verified by the platform.
+Uploaded PDFs use local disk storage. Keep the backend uploads directory private and persistent. Company names are recruiter-provided. Publishing a listing does not require verification.
 
 ## Application tracking
 
@@ -156,6 +157,21 @@ The app saves interview text and reports in MongoDB. Browser speech features dep
 
 Writing suggestions use Groq on demand. The summary request includes the existing summary, skills, education, experience and projects. The project tool sends only the selected project. Contact fields are excluded. Avoid including sensitive details in free text. Manual editing and PDF download work without a Groq key.
 
+## Admin panel
+
+Create a separate admin account from an interactive terminal on the backend host. Check that `backend/.env` points to the intended database first. Run this from the repository root.
+
+```powershell
+npm run admin:create --prefix backend
+```
+
+Enter an unused email and a password of at least 12 characters and at most 72 bytes. Password input is hidden. The command does not promote existing accounts. Public registration supports students and recruiters only. Use the regular login page to access `/admin`.
+
+- **Overview** shows account and listing totals, current application statuses and Groq usage for the latest 30 UTC calendar days. Tracking begins when the updated backend runs. Counts represent SDK calls, failed calls and provider-reported tokens. Internal retries and billing are not measured. Usage counters contain no prompts or responses.
+- **Students** and **Recruiters** support search, filtering, blocking and unblocking. Blocking invalidates existing sessions. Unblocked users must sign in again. Listings from blocked recruiters are unavailable to students until the account is unblocked.
+- **Recruiters** supports separate manual decisions for recruiter identity and company information. Check supporting information independently before verifying. A company name and website are needed for company verification. Changes to reviewed identity or company fields reset the corresponding verification. Counts refer to recruiter profiles, not distinct companies.
+- **Jobs** lets an admin hide or restore listings without deleting applications. Restoring a listing does not reopen it if closed or expired. Applicants retain their status history even when a listing is hidden.
+
 ## Architecture
 
 ```mermaid
@@ -179,6 +195,9 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 
 | Method | Path | Access |
 | --- | --- | --- |
+| GET | `/admin/overview` | Admin platform metrics and aggregated AI usage |
+| GET | `/admin/users`, `/admin/jobs` | Admin search and filters, 15 records per page |
+| PATCH | `/admin/users/:id`, `/admin/jobs/:id` | Admin only. Include the displayed record's updatedAt for conflict detection. |
 | POST | `/auth/register`, `/auth/login`, `/auth/logout` | Public |
 | GET | `/auth/me` | Signed in |
 | GET, PUT | `/student/profile` | Student |
@@ -239,5 +258,5 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 6 | Application tracking and notifications | Complete |
 | 7 | AI learning and career guidance | Complete |
 | 8 | Mock interviews and assessments | Complete |
-| 9 | Admin panel | Next |
-| 10 | End-to-end testing, responsive review and deployment | Planned |
+| 9 | Admin panel | Complete |
+| 10 | End-to-end testing, responsive review and deployment | Next |

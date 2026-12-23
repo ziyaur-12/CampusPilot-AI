@@ -37,6 +37,9 @@ const protect = async (req, res, next) => {
       });
     }
 
+    if (user.blocked || (decoded.version ?? 0) !== (user.sessionVersion ?? 0)) {
+      return res.status(403).json({ message: "Account unavailable. Sign in again or contact support." });
+    }
     req.user = user;
 
     next();

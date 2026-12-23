@@ -4,6 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "admin:create": "node createAdmin.js",
     "test": "node --test",
     "dev": "nodemon server.js",
     "start": "node server.js"

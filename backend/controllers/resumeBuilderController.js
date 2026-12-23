@@ -1,3 +1,4 @@
+import { trackCompletion } from "../utils/trackCompletion.js";
 import Groq from "groq-sdk";
 import { z } from "zod";
 import ResumeBuilder from "../models/ResumeBuilder.js";
@@ -75,7 +76,7 @@ export async function suggestText(req, res) {
   }
   try {
     const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, maxRetries: 0, timeout: 25000 });
-    const completion = await groq.chat.completions.create({
+    const completion = await trackCompletion(groq, "Resume writing", {
       model: "llama-3.3-70b-versatile", temperature: 0.2, max_tokens: 250,
       messages: [
         { role: "system", content: "Write a concise resume " +

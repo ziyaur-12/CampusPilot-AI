@@ -6,6 +6,7 @@ import { logoutUser } from "../../services/authService";
 export default function AccountHome() {
   const { user, setUser } = useAuth();
   const [error, setError] = useState(false);
+  if (user.role === "admin") return <Navigate to="/admin" replace />;
   if (user.role === "recruiter") return <Navigate to="/recruiter" replace />;
   if (user.role === "student") return <Navigate to="/dashboard" replace />;
 

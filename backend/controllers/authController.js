@@ -92,7 +92,8 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = generateToken(user._id);
+    if (user.blocked) return res.status(403).json({ message: "Account blocked. Contact support." });
+    const token = generateToken(user._id, user.sessionVersion);
 
     res.cookie("token", token, {
       httpOnly: true,

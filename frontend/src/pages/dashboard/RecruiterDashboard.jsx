@@ -56,6 +56,7 @@ export function Overview({ data }) {
           {p.roles?.length ? p.roles.map(role => <span key={role} className="max-w-full rounded-lg bg-violet-50 px-3 py-1 text-sm font-semibold text-violet-800">{role}</span>) :
             <p>No roles added yet.</p>}
         </div>
+        <p className="mt-4 text-sm font-semibold">Recruiter · {data.verified ? "Verified" : "Unverified"} / Company · {data.companyVerified ? "Verified" : "Unverified"}</p>
         <p className="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-500">These roles are private preferences. Publish a listing in Jobs to start accepting applications.</p>
       </section>
       <section className={card}>

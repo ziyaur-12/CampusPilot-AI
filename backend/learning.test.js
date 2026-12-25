@@ -33,7 +33,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
   let prompt, reply;
   t.mock.method(globalThis, "fetch", async (_, options) => {
     prompt = JSON.parse(JSON.parse(options.body).messages[1].content);
-    return Response.json({ choices: [{ message: { content: reply } }] });
+    return Response.json({ choices: [{ message: { content: Array.isArray(reply) ? reply.shift() : reply } }] });
   });
   const [one, two, recruiter] = await User.create(["student", "student", "recruiter"].map((role, i) =>
     ({ role, fullName: "Private Name", email: i + "@example.org", password: "fixture",
@@ -99,7 +99,10 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     reply = JSON.stringify({ strengths: ["JS"], gaps: ["SQL"], companyPrep: ["Practice joins"],
       tasks: ["SQL", "Testing"].map(topic => ({ topic, exercise: "Build a demo" })),
       projects: ["Tracker", "Calendar"].map(title => ({ title, brief: "Write tests" })) });
+    reply = [JSON.stringify({ tasks: [] }), reply];
     const { plans } = await json(one, "/plans", body);
+    assert.equal(reply.length, 0);
+    assert.equal(plans[0].tasks.length, body.weeks);
     const path = "/tasks/" + plans[0].tasks[0]._id;
     assert.equal((await call(two, path, { done: true }, "PATCH")).status, 404);
     await json(one, path, { done: true }, "PATCH");

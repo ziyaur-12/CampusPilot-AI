@@ -129,7 +129,7 @@ The inbox refreshes every 30 seconds while the tab is visible, on window focus a
 
 Open **AI Learning** at `/dashboard/learning` with a student account.
 
-- **Study plan** starts with the target role and skills from the student profile. Edit those inputs for this plan, choose 2, 4 or 8 weeks and optionally add a company. Generate a skill gap analysis, weekly exercises, two portfolio ideas and optional company preparation tips. Check off exercises to save progress. The student dashboard shows progress on the latest plan.
+- **Study plan** starts with the target role and skills from the student profile. Edit those inputs for this plan, choose 2, 4 or 8 weeks and optionally add a company. Generate a skill gap analysis, weekly exercises, two portfolio ideas and optional company preparation tips. Check off exercises to save progress. The student dashboard shows progress on the latest plan. The default Groq model uses structured plan output. Incomplete responses are retried once before saving, and failed requests preserve existing plans.
 - **Career mentor** answers career and technical questions with follow-up context. Try asking for a SQL example or a study strategy in English or Hinglish. Use **Clear history** to remove the saved conversation.
 - **Practice quiz** selects five validated multiple-choice questions from a batch of seven. Duplicate prompts and questions with repeated options are skipped. Invalid batches are retried once before the saved quiz is left unchanged. Choose a topic at beginner, intermediate or advanced difficulty. Submit all five answers to see your score, missed question numbers, highlighted choices and explanations. The server withholds the answer key until submission. Starting another quiz replaces the previous result.
 

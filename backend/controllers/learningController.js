@@ -38,7 +38,7 @@ async function ask(res, instruction, data, schema) {
   try {
     const groq = new Groq({ apiKey: process.env.GROQ_API_KEY, timeout: 35000, maxRetries: 0 });
     const response = await trackCompletion(groq, "Learning", {
-      model: "llama-3.3-70b-versatile", temperature: 0.3,
+      temperature: 0.3,
       max_tokens: schema ? 2000 : 700,
       ...(schema && { response_format: { type: "json_object" } }),
       messages: [
@@ -52,6 +52,12 @@ async function ask(res, instruction, data, schema) {
     return z.string().min(1).max(8000).parse(value);
   } catch (err) {
     if (err.status === 429) throw err;
+    if (err.status === 404 || err.error?.error?.code === "model_not_found") {
+      return void res.status(503).json({ message: "Groq model unavailable. Check GROQ_MODEL in backend/.env." });
+    }
+    if (err.status === 401 || err.status === 403) {
+      return void res.status(503).json({ message: "Groq access denied. Check the server API key and model access." });
+    }
     res.status(502).json({ message: "Groq did not return a usable response. Your saved work is unchanged." });
   }
 }

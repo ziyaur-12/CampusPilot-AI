@@ -45,7 +45,7 @@ export default function RegisterForm() {
 
       alert(res.data.message);
 
-      navigate("/login");
+      navigate("/login", { state: { registeredEmail: res.data.user.email } });
 
     } catch (error) {
       setErrorMessage(error.response?.data?.message ||

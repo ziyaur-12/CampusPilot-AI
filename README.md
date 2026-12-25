@@ -42,6 +42,7 @@ Create `backend/.env` on your machine. Replace the placeholders with your own va
 MONGO_URI=mongodb://127.0.0.1:27017/campuspilot
 JWT_SECRET=replace_with_a_random_secret
 GROQ_API_KEY=replace_with_your_groq_key
+GROQ_MODEL=openai/gpt-oss-20b
 PORT=5000
 CLIENT_ORIGINS=http://localhost:5173,http://localhost:5174
 ```
@@ -52,7 +53,7 @@ Generate a random JWT secret locally with this command.
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Keep secrets in the backend environment. The frontend defaults to `http://localhost:5000/api`. If the backend runs elsewhere, set `VITE_API_URL` in `frontend/.env` to its API URL including `/api`. Include the frontend origin in `CLIENT_ORIGINS`.
+All AI features use Groq. If the default model is unavailable, set GROQ_MODEL to an accessible chat model supporting JSON output and restart the backend. Keep secrets in the backend environment. The frontend defaults to `http://localhost:5000/api`. If the backend runs elsewhere, set `VITE_API_URL` in `frontend/.env` to its API URL including `/api`. Include the frontend origin in `CLIENT_ORIGINS`.
 
 ### 3. Start both apps
 
@@ -66,7 +67,7 @@ npm run dev --prefix backend
 npm run dev --prefix frontend
 ```
 
-Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. Use the eye buttons on the registration and login forms to show or hide each password independently.
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. After registration, the login form pre-fills the saved email. Use the eye buttons on the registration and login forms to show or hide each password independently.
 
 ## Try the student workflow
 

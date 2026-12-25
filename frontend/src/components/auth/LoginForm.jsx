@@ -1,20 +1,22 @@
 import PasswordField from "./PasswordField";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { loginUser } from "../../services/authService";
 import { useAuth } from "../../hooks/useAuth";
 
 function LoginForm() {
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const { setUser } = useAuth();
   const [formData, setFormData] = useState({
-    email: "",
+    email: state?.registeredEmail || "",
     password: "",
     remember: false,
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -29,6 +31,7 @@ function LoginForm() {
 const handleSubmit = async (e) => {
   e.preventDefault();
 
+  setErrorMessage("");
   setLoading(true);
 
   try {
@@ -48,9 +51,7 @@ const handleSubmit = async (e) => {
 
   } catch (error) {
 
-    alert(
-      error.response?.data?.message || "Login Failed"
-    );
+    setErrorMessage(error.response?.data?.message || "Cannot reach the server. Please try again.");
 
   } finally {
 
@@ -64,6 +65,7 @@ const handleSubmit = async (e) => {
       onSubmit={handleSubmit}
       className="space-y-6"
     >
+      {errorMessage && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>}
       {/* Email */}
       <div>
         <label className="mb-2 block font-semibold text-slate-700">

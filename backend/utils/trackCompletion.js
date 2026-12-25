@@ -3,7 +3,14 @@ import AiUsage from "../models/AiUsage.js";
 export async function trackCompletion(client, feature, options) {
   let response;
   try {
-    response = await client.chat.completions.create(options);
+    const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";
+    const { max_tokens = 2000, ...params } = options;
+    const reasoning = model.startsWith("openai/gpt-oss-");
+    response = await client.chat.completions.create({
+      ...params, model,
+      max_completion_tokens: max_tokens + (reasoning ? 1024 : 0),
+      ...(reasoning && { reasoning_effort: "low" }),
+    });
     return response;
   } finally {
     if (AiUsage.db.readyState === 1) {

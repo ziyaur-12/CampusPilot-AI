@@ -42,7 +42,6 @@ export const analyzeResume = async (req, res) => {
 const prompt = ATS_PROMPT(resumeText);
 
 const completion = await trackCompletion(groq, "Resume analysis and matching", {
-  model: "llama-3.3-70b-versatile",
   messages: [
     {
       role: "user",
@@ -125,7 +124,6 @@ export const matchResume = async (req, res) => {
 
     // Groq Response
     const completion = await trackCompletion(groq, "Resume analysis and matching", {
-      model: "llama-3.3-70b-versatile",
       messages: [
         {
           role: "user",

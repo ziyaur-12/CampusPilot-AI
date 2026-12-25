@@ -66,7 +66,7 @@ npm run dev --prefix backend
 npm run dev --prefix frontend
 ```
 
-Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status.
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. Use the eye buttons on the registration and login forms to show or hide each password independently.
 
 ## Try the student workflow
 

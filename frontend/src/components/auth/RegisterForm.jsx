@@ -1,3 +1,4 @@
+import PasswordField from "./PasswordField";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../../services/authService";
@@ -13,6 +14,7 @@ export default function RegisterForm() {
     confirmPassword: "",
   });
 
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -24,9 +26,10 @@ export default function RegisterForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match");
+      setErrorMessage("Passwords do not match");
       return;
     }
 
@@ -45,9 +48,9 @@ export default function RegisterForm() {
       navigate("/login");
 
     } catch (error) {
-      alert(
-        error.response?.data?.message || "Registration Failed"
-      );
+      setErrorMessage(error.response?.data?.message ||
+        (error.response ? "Registration failed. Please try again." :
+          "Cannot reach the server. Check your connection and try again."));
     } finally {
       setLoading(false);
     }
@@ -97,38 +100,10 @@ export default function RegisterForm() {
         />
       </div>
 
-      <div>
-        <label className="block mb-2 font-semibold">
-          Password
-        </label>
+      <PasswordField label="Password" name="password" value={formData.password} onChange={handleChange} creating />
+      <PasswordField label="Confirm Password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} creating />
 
-        <input
-          type="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          minLength={8}
-          placeholder="At least 8 characters"
-          className="w-full rounded-xl border p-3"
-          required
-        />
-      </div>
-
-      <div>
-        <label className="block mb-2 font-semibold">
-          Confirm Password
-        </label>
-
-        <input
-          type="password"
-          name="confirmPassword"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          placeholder="Confirm password"
-          className="w-full rounded-xl border p-3"
-          required
-        />
-      </div>
+      {errorMessage && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>}
 
       <button
         type="submit"

@@ -1,3 +1,4 @@
+import PasswordField from "./PasswordField";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -14,7 +15,6 @@ function LoginForm() {
     remember: false,
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -81,32 +81,7 @@ const handleSubmit = async (e) => {
         />
       </div>
 
-      {/* Password */}
-      <div>
-        <label className="mb-2 block font-semibold text-slate-700">
-          Password
-        </label>
-
-        <div className="relative">
-          <input
-            type={showPassword ? "text" : "password"}
-            name="password"
-            required
-            value={formData.password}
-            onChange={handleChange}
-            placeholder="Enter password"
-            className="w-full rounded-xl border border-slate-300 px-4 py-3 pr-16 outline-none transition focus:border-blue-600"
-          />
-
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-blue-600"
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-      </div>
+      <PasswordField label="Password" name="password" value={formData.password} onChange={handleChange} />
 
       {/* Remember */}
       <div className="flex items-center justify-between">

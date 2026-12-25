@@ -112,6 +112,20 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal((await json(one)).plans[0].tasks[0].done, false);
   });
 
+  await t.test("quiz skips duplicate options and retains saved work on invalid batches", async () => {
+    const body = { topic: "Array", difficulty: "Beginner" };
+    const valid = Array.from({ length: 5 }, (_, i) => ({
+      prompt: "Array question " + i, options: ["A", "B", "C", "D"], correct: 2, explanation: "Reason",
+    }));
+    const bad = { ...valid[0], prompt: "Bad", options: ["A", "B", "B", "D"] };
+    reply = JSON.stringify({ questions: [bad, valid[0], ...valid] });
+    const { quiz } = await json(one, "/quiz", body);
+    assert.deepEqual(quiz.questions.map(q => q.prompt), valid.map(q => q.prompt));
+    reply = JSON.stringify({ questions: [bad] });
+    assert.equal((await call(one, "/quiz", body)).status, 502);
+    assert.equal((await json(one)).quiz._id, quiz._id);
+  });
+
   await t.test("quiz hides answers until grading and rejects repeat or foreign submissions", async () => {
     reply = JSON.stringify({ questions: Array.from({ length: 5 }, (_, i) => ({
       prompt: "Question " + i, options: ["A", "B", "C", "D"], correct: i % 4, explanation: "Reason",

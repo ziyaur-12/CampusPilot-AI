@@ -30,7 +30,7 @@ export async function load(req, res) {
   res.set("Cache-Control", "no-store").json({ ...visible(record), profile: await context(req) });
 }
 
-async function ask(res, instruction, data, schema) {
+async function ask(res, instruction, data, schema, retryInvalid = false) {
   if (!process.env.GROQ_API_KEY) {
     res.status(503).json({ message: "Groq is not configured. Saved work is still available." });
     return;
@@ -51,6 +51,11 @@ async function ask(res, instruction, data, schema) {
     if (schema) return schema.parse(JSON.parse(value));
     return z.string().min(1).max(8000).parse(value);
   } catch (err) {
+    const invalidOutput = err instanceof z.ZodError || err instanceof SyntaxError ||
+      err.error?.error?.code === "json_validate_failed";
+    if (retryInvalid && invalidOutput) {
+      return ask(res, instruction + " The previous output failed validation. Use different examples and check every option for duplicates.", data, schema);
+    }
     if (err.status === 429) throw err;
     if (err.status === 404 || err.error?.error?.code === "model_not_found") {
       return void res.status(503).json({ message: "Groq model unavailable. Check GROQ_MODEL in backend/.env." });
@@ -123,15 +128,28 @@ export async function markTask(req, res) {
 export async function generateQuiz(req, res) {
   const parsed = z.strictObject({ topic: line.max(120), difficulty: z.enum(["Beginner", "Intermediate", "Advanced"]) }).safeParse(req.body);
   if (!parsed.success) return invalid(res);
-  const schema = z.object({ questions: z.array(z.object({
+  const question = z.object({
     prompt: line, options: z.array(line).length(4).refine(values => new Set(values).size === 4),
     correct: choice, explanation: line,
-  })).length(5) });
+  });
+  // Keep valid items even when a distractor is repeated elsewhere in the batch.
+  const schema = z.object({
+    questions: z.array(z.unknown()).transform(items => {
+      const unique = new Map();
+      for (const item of items) {
+        const parsed = question.safeParse(item);
+        if (!parsed.success) continue;
+        unique.set(parsed.data.prompt.toLowerCase(), parsed.data);
+        if (unique.size === 5) break;
+      }
+      return [...unique.values()];
+    }).refine(items => items.length === 5),
+  });
   const result = await ask(res,
-    'Generate five distinct multiple-choice practice questions. Return only JSON with a questions array. ' +
-    'Each object must have prompt, options (four unique strings), correct (integer index 0 to 3), and explanation. ' +
-    'Do not reveal the answer in the prompt. Keep strings short.',
-    parsed.data, schema);
+    'Generate seven distinct multiple-choice practice questions. Return only JSON with a questions array. ' +
+    'Each object must have prompt, options (four different strings with exactly one right answer), correct (integer index 0 to 3), and explanation. ' +
+    'Use short examples, avoid ambiguous syntax questions, and never repeat an option. Do not reveal the answer in the prompt.',
+    parsed.data, schema, true);
   if (!result) return;
   const saved = await Learning.findOneAndUpdate(owner(req), { $set: { quiz: { ...parsed.data, ...result } } }, latest).lean();
   res.json({ quiz: visible(saved).quiz });

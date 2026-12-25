@@ -37,6 +37,11 @@ test("learning views", async t => {
     assert.doesNotMatch(render(quiz), /Reason/);
     const result = render({ ...quiz, score: 0, answers: [0] });
     assert.match(result, /Score 0 \/ 5/);
+    const mixed = render({ ...quiz, questions: Array(5).fill(question), answers: [0,1,1,1,0], score: 3 });
+    assert.match(mixed, /Incorrect questions: Q1, Q5/);
+    assert.equal(mixed.match(/>Incorrect</g).length, 2);
+    assert.equal(mixed.match(/Your answer/g).length, 5);
+    assert.match(render({ ...quiz, answers: [1], score: 1 }), /All answers correct/);
     assert.match(result, /Correct answer · B/);
   });
 });

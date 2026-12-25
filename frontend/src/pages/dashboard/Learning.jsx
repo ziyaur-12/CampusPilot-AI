@@ -147,6 +147,8 @@ function Plans({ plans, profile, run }) {
 }
 
 export function Quiz({ quiz, run }) {
+  const missed = quiz?.answers ? quiz.questions.flatMap((item, i) =>
+    quiz.answers[i] === item.correct ? [] : [i + 1]) : [];
   async function generate(event) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
@@ -173,16 +175,28 @@ export function Quiz({ quiz, run }) {
     </form>
     {quiz ? <form key={quiz._id} onSubmit={submit} className={panel}>
       <h2 className="break-words text-xl font-bold">{quiz.topic} · {quiz.difficulty}</h2>
-      {quiz.answers && <p role="status" className="font-bold text-violet-700">Score {quiz.score} / 5</p>}
+      {quiz.answers && <div role="status" className="rounded-xl bg-slate-50 p-4">
+        <p className="text-xl font-bold text-violet-700">Score {quiz.score} / 5</p>
+        {missed.length ? <p className="mt-1 font-semibold text-red-800">Incorrect questions: {missed.map(n => "Q" + n).join(", ")}</p>
+          : <p className="font-semibold text-emerald-800">All answers correct!</p>}
+      </div>}
       {quiz.questions.map((item, i) => <fieldset key={i} className="min-w-0 space-y-2 break-words" disabled={!!quiz.answers}>
-        <legend className="mb-2 font-semibold">{i + 1}. {item.prompt}</legend>
-        {item.options.map((option, j) => <label key={j} className="flex items-start gap-3 rounded-lg bg-slate-50 p-3 text-sm">
+        <legend className="mb-2 font-semibold">{i + 1}. {item.prompt}
+          {quiz.answers && (quiz.answers[i] === item.correct ?
+            <span className="ml-2 inline-block rounded-md bg-emerald-100 px-2 py-1 text-xs text-emerald-900">Correct</span> :
+            <span className="ml-2 inline-block rounded-md bg-red-100 px-2 py-1 text-xs text-red-900">Incorrect</span>)}
+        </legend>
+        {item.options.map((option, j) => <label key={j} className={"flex items-start gap-3 rounded-lg border p-3 text-sm " +
+          (quiz.answers && j === item.correct ? "border-emerald-400 bg-emerald-50 text-emerald-950" :
+            quiz.answers?.[i] === j ? "border-red-400 bg-red-50 text-red-950" : "border-transparent bg-slate-50")}>
           <input className="mt-1 accent-violet-700" type="radio" name={"q" + i} value={j} required
             defaultChecked={quiz.answers?.[i] === j} />
-          <span className="min-w-0">{option}</span>
+          <span className="min-w-0">{option}
+            {quiz.answers?.[i] === j && <strong className="block">Your answer</strong>}
+          </span>
         </label>)}
-        {quiz.answers && <div className="rounded-lg bg-teal-50 p-3 text-sm">
-          <strong>{quiz.answers[i] === item.correct ? "Correct" : "Correct answer · " + item.options[item.correct]}</strong>
+        {quiz.answers && <div className="rounded-lg bg-slate-50 p-3 text-sm">
+          <strong className="text-emerald-800">Correct answer · {item.options[item.correct]}</strong>
           <p>{item.explanation}</p>
         </div>}
       </fieldset>)}

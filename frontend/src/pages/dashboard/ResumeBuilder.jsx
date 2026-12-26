@@ -4,7 +4,9 @@ import { Download, FileSearch, UserRound } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ResumeForm from "../../components/resume-builder/ResumeForm";
 import ResumePreview from "../../components/resume-builder/ResumePreview";
-import { importProfile, pdfBlob } from "../../components/resume-builder/resume";
+import Library from "../../components/resume-builder/Library";
+import { readiness } from "../../components/resume-builder/ats";
+import { importProfile, pdfBlob, resumeLines } from "../../components/resume-builder/resume";
 import useResumeDraft from "../../hooks/useResumeDraft";
 import { useAuth } from "../../hooks/useAuth";
 import { loadProfile } from "../../services/studentService";
@@ -16,7 +18,10 @@ const button = "inline-flex items-center justify-center gap-2 rounded-lg border 
 export default function ResumeBuilder() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { draft, change, save, status } = useResumeDraft();
+  const { draft, change, save, status, active } = useResumeDraft(new URLSearchParams(window.location.search).get("id"));
+  const [job, setJob] = useState("");
+  const [report, setReport] = useState(null);
+  const ats = draft && readiness(draft, job);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [review, setReview] = useState(null);
@@ -47,7 +52,7 @@ export default function ResumeBuilder() {
       const { summary, skills, education, projects, experience } = draft;
       const resume = kind === "project" ? { projects: [projects[index]] }
         : { summary, skills, education, projects, experience };
-      const { data } = await api.post("/resume-builder/suggest", { kind, resume });
+      const { data } = await api.post("/resume-builder/suggest", { kind, resume, jobDescription: job });
       setReview({ index, text: data.suggestion });
     });
   }
@@ -59,11 +64,21 @@ export default function ResumeBuilder() {
     setReview(null);
   }
 
-  function exportPdf(analyze) {
+  function exportPdf(analyze, format = "quick") {
     run(analyze ? "Preparing upload..." : "Creating PDF...", async () => {
       if (!draft.personal.fullName?.trim()) throw new Error("Enter your full name before exporting.");
       if (analyze && !await save()) throw new Error("Save your draft before opening the analyzer.");
-      const blob = await pdfBlob(draft);
+      let blob;
+      if (format === "quick") blob = await pdfBlob(draft);
+      else {
+        const source = format === "tex";
+        const { data } = await api.post("/resume-builder/latex", {
+          template: draft.template, lines: resumeLines(draft),
+        }, { params: { source: source ? 1 : 0 } });
+        blob = source ? new Blob([data], { type: "text/plain" }) :
+          new Blob([Uint8Array.from(atob(data.pdf), c => c.charCodeAt(0))], { type: "application/pdf" });
+        if (!source) setReport({ draft, coverage: data.coverage, pages: data.pages });
+      }
       const filename = draft.personal.fullName.trim().replace(/[^a-z0-9]+/gi, "-") + "-Resume.pdf";
       if (analyze) {
         const form = new FormData();
@@ -73,7 +88,7 @@ export default function ResumeBuilder() {
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = filename;
+        a.download = format === "tex" ? filename.replace(/pdf$/, "tex") : filename;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       }
@@ -91,13 +106,43 @@ export default function ResumeBuilder() {
           <div className="flex flex-wrap gap-2">
             <button onClick={fill} className={button}><UserRound size={16} /> Import profile</button>
             <button onClick={save} className={button}>Save now</button>
-            <button onClick={() => exportPdf(false)}
+            <button onClick={() => exportPdf(false, "latex")}
               className="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white">
-              <Download size={16} /> Download PDF
+              <Download size={16} /> LaTeX PDF
             </button>
-            <button onClick={() => exportPdf(true)} className={button}><FileSearch size={16} /> Send to analyzer</button>
+            <button className={button} onClick={() => exportPdf(false, "tex")}>Download .tex</button>
+            <button className={button} onClick={() => exportPdf(false)}>Quick PDF</button>
+            <button onClick={() => exportPdf(true)} className={button}><FileSearch size={16} /> Analyze Quick PDF</button>
           </div>
-          <p className="text-sm text-slate-600">Import fills empty fields and sections and merges skills. Groq writing tools send the relevant details for suggestions. Review them before use.</p>
+          <p className="text-sm text-slate-600">Import fills empty fields and sections and merges skills. Groq writing tools send relevant details and the job description for suggestions. Review them before use.</p>
+          {report?.draft === draft && <p role="status">Last LaTeX PDF: {report.pages} page(s), {report.coverage}% estimated word coverage after extraction. Check layout and special characters.</p>}
+          <Library {...{ draft, save, active, run, button }} />
+          <section className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2">
+            <div>
+              <h2 className="font-bold">ATS readiness <span className="text-xl text-violet-700">{ats.score}/100</span></h2>
+              <progress className="my-2 w-full accent-violet-700" value={ats.score} max="100" />
+              <p className="text-sm text-slate-600">Target 80+. Internal estimate only. External scores vary.</p>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer font-semibold">Content checklist ({ats.base}/100)</summary>
+                {ats.checks.map(([weight, ok, item]) => <p className={ok ? "text-emerald-800" : "text-amber-800"} key={item}>
+                  {ok ? "Met" : "Review"} &middot; {item} ({weight})
+                </p>)}
+              </details>
+            </div>
+            <div className="space-y-2 text-sm">
+              <label className="font-semibold">Target job description (optional)
+                <textarea maxLength={5000} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal"
+                  placeholder="Paste a job posting to compare skills" value={job} onChange={e => setJob(e.target.value)} />
+              </label>
+              {ats.required.length ? <>
+                <p>70% content + 30% skill match ({ats.required.length - ats.missing.length}/{ats.required.length})</p>
+                <p>Matched: {ats.required.filter(k => !ats.missing.includes(k)).join(", ") || "None"}</p>
+                <p>Missing: {ats.missing.join(", ") || "None"}. Add only skills you can demonstrate.</p>
+                <button className={button} onClick={() => suggest("summary")}>Tailor summary with Groq</button>
+              </> : <p>No recognized job keywords yet. Score uses content only.</p>}
+              <p className="text-slate-500">Job text is temporary and included in Groq writing requests.</p>
+            </div>
+          </section>
           <div className="grid items-start gap-5 xl:grid-cols-2">
             <ResumeForm key={imports} draft={draft} change={change} suggest={suggest} />
             <aside className="min-w-0 space-y-3 xl:sticky xl:top-4">
@@ -107,6 +152,8 @@ export default function ResumeBuilder() {
                   onChange={e => change({ ...draft, template: e.target.value })}>
                   <option value="modern">Modern</option>
                   <option value="classic">Classic</option>
+                  <option value="academic">Academic</option>
+                  <option value="engineer">Engineer</option>
                   <option value="compact">Compact</option>
                 </select>
               </div>

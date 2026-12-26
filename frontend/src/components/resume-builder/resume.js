@@ -72,13 +72,13 @@ export function resumeLines(draft) {
 }
 
 export function documentFor(draft) {
-  const classic = draft.template === "classic";
+  const classic = ["academic", "classic"].includes(draft.template);
   const compact = draft.template === "compact";
-  const accent = classic ? "#171717" : compact ? "#115e59" : "#3730a3";
+  const accent = draft.template === "academic" ? "#173b63" : draft.template === "engineer" ? "#1e293b" : classic ? "#171717" : compact ? "#115e59" : "#3730a3";
   const space = compact ? 2 : 4;
   return {
     pageSize: "A4", pageMargins: compact ? 32 : 44,
-    defaultStyle: { fontSize: compact ? 10 : 11, color: "#1e293b", lineHeight: compact ? 1.05 : 1.18 },
+    defaultStyle: { fontSize: draft.template === "academic" ? 12 : draft.template === "engineer" || compact ? 10 : 11, color: "#1e293b", lineHeight: compact ? 1.05 : 1.18 },
     styles: {
       name: { fontSize: compact ? 19 : 24, bold: true, color: accent, alignment: classic ? "center" : "left", marginBottom: 5 },
       contact: { fontSize: 9, alignment: classic ? "center" : "left", marginBottom: space },

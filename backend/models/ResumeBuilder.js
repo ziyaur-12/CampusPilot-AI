@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const resumeBuilderSchema = new mongoose.Schema(
   {
+    label: { type: String, default: "My resume" },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

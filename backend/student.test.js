@@ -40,8 +40,8 @@ test("account profiles and dashboards with local MongoDB", {
   t.after(() => server.close());
   const [one, two, recruiter] = await User.create(["student", "student", "recruiter"]
     .map((role, i) => ({ role, fullName: "Test", email: i + "@example.org", password: "fixture" })));
-  const request = (user, path, body) => fetch("http://127.0.0.1:" + server.address().port + path, {
-    method: body ? "PUT" : "GET",
+  const request = (user, path, body, method) => fetch("http://127.0.0.1:" + server.address().port + path, {
+    method: method || (body ? "PUT" : "GET"),
     headers: { cookie: "token=" + token(user._id), "content-type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -90,6 +90,17 @@ test("account profiles and dashboards with local MongoDB", {
     assert.equal(latest.summary, "Updated");
     assert.equal(latest.achievements[0].description, "Won contest");
     assert.equal((await (await request(two, path)).json()).resume, null);
+    const library = "/builder/library";
+    for (const version of [true, false]) {
+      const result = await request(one, library, { label: "Intern", version, data: draft }, "POST");
+      assert.equal(result.status, 201);
+      const { id } = await result.json();
+      const url = version ? library + "/" + id : path + "?id=" + id;
+      assert.equal((await request(two, url)).status, 404);
+      assert.equal((await request(one, url)).status, 200);
+      assert.equal((await request(one, library + "/" + id + (version ? "" : "?draft=1"), undefined, "DELETE")).status, 204);
+      assert.equal((await request(one, url)).status, 404);
+    }
   });
   const data = { fullName: "Student One", avatar: "", location: "", phone: "",
     goal: "Engineer", bio: "Student", technical: ["JS"], soft: ["Teamwork"],

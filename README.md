@@ -19,7 +19,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Dashboard | Profile completion, missing sections, upload count, latest ATS and job match scores, and up to eight recent activities. |
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
-| Resume builder | Profile import, autosave, Groq writing suggestions, live preview, three single-column templates and searchable PDF download. |
+| Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
 
 ## Quick start
 
@@ -158,11 +158,18 @@ The app saves interview text and reports in MongoDB. Browser speech features dep
 
 1. Open **Resume Builder** from the student dashboard. **Import profile** fills blank contact fields and an empty summary, merges skills and populates empty education, experience and project sections. Later profile edits do not automatically change your draft.
 2. Add certifications and achievements. Use **Draft with Groq** for the summary or **Improve with Groq** on an individual project. Check the proposed wording for accuracy and choose **Use suggestion** or **Discard**.
-3. Choose **Modern**, **Classic** or **Compact** in the live preview. Changes autosave after a short pause. Check for **Saved** before leaving, or select **Save now**. The editor reopens the most recent draft for your account.
-4. Enter a full name and select **Download PDF** to generate a text-based A4 document in your browser. Page breaks can differ from the preview. Check names and special characters in the downloaded file.
-5. **Send to analyzer** uploads a PDF copy and opens the analyzer. Select **Analyze Resume** to request feedback. Editing the draft later does not change an uploaded copy.
+3. Choose **Modern**, **Classic**, **Compact**, **Academic** or **Engineer** in the live preview. Changes autosave after a short pause. Check for **Saved** before leaving, or select **Save now**. The editor reopens the most recent draft for your account.
+4. Enter a full name and select **Quick PDF** to generate a text-based A4 document in your browser. Page breaks can differ from the preview. Check names and special characters in the downloaded file.
+5. **Analyze Quick PDF** uploads a PDF copy and opens the analyzer. Select **Analyze Resume** to request feedback. Editing the draft later does not change an uploaded copy.
 
-Writing suggestions use Groq on demand. The summary request includes the existing summary, skills, education, experience and projects. The project tool sends only the selected project. Contact fields are excluded. Avoid including sensitive details in free text. Manual editing and PDF download work without a Groq key.
+### Phase 9.5 - Resume tools
+
+- Open **My resumes & version history** and enter a name to start a blank draft, duplicate the current one or save a snapshot. Autosave updates the active draft. Restoring a snapshot creates a separate draft. Delete snapshots separately from drafts.
+- **ATS readiness** is a local checklist for contact details, education, skills and evidence of work. When supported terms appear in the job description, the estimate combines 70% checklist and 30% distinct keyword overlap. The dictionary is limited and cannot judge proficiency. 80 is a goal. No external score or interview is guaranteed.
+- **LaTeX PDF** sends structured resume lines to the backend. The server escapes text and runs Tectonic in untrusted mode. It reads the resulting PDF and reports page count and approximate token coverage. This measures text extraction only. Inspect long links, line breaks and non-Latin characters manually. **Download .tex** exports editable source without compiling it.
+- Install backend dependencies including optional platform packages. First compilation requires network access for Tectonic packages and a writable cache. For a cold cache, run `$env:TEST_LATEX="1"; node --test backend/latex.test.js` in PowerShell to warm and verify all templates. If the compiler times out, retry after caching or use Quick PDF.
+
+Writing suggestions use Groq on demand. The summary request includes the existing summary, skills, education, experience and projects. The project tool sends the selected project. Both include any temporary job text (up to 5,000 characters). Contact fields are excluded. Avoid including sensitive details in free text. Manual editing and PDF download work without a Groq key.
 
 ## Admin panel
 
@@ -231,7 +238,10 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 | POST | `/resume/upload` | Student, multipart field `resume` |
 | POST | `/resume/analyze` | Student, JSON field `resumeId` |
 | POST | `/resume/match` | Student, JSON fields `resumeId` and `jobDescription` |
-| GET, POST, PUT, DELETE | `/resume-builder` | Student draft. PUT creates or updates the latest draft. |
+| GET, POST, PUT, DELETE | `/resume-builder` | Student draft. Optional ?id targets a specific owned draft. PUT without id creates or updates the latest draft. |
+| GET, POST | `/resume-builder/library` | List or create named drafts and snapshots. |
+| GET, DELETE | `/resume-builder/library/:id` | Read or delete a snapshot. DELETE with ?draft=1 removes a draft. |
+| POST | `/resume-builder/latex` | Compile structured lines or add ?source=1 for source. |
 | POST | `/resume-builder/suggest` | Student, JSON fields `kind` (summary or project) and `resume` |
 
 ## Testing
@@ -251,7 +261,7 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
-Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. Interview tests cover ownership, resuming sessions, stale edits, grading retries, report rendering and the typed fallback. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all three templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
+Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. Interview tests cover ownership, resuming sessions, stale edits, grading retries, report rendering and the typed fallback. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all five templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
 

@@ -19,7 +19,7 @@ test("import fills gaps and preserves custom text", () => {
   assert.deepEqual(importProfile(next, profile, "student@example.org"), next);
 });
 
-for (const template of ["classic", "modern", "compact"]) {
+for (const template of ["classic", "modern", "compact", "academic", "engineer"]) {
   test(template + " exports searchable pages readable by the analyzer", async () => {
     const draft = normalize({ template, personal: { fullName: "Sample Student" },
       skills: ["Python"], education: [{ degree: "Engineering" }],
@@ -36,3 +36,13 @@ for (const template of ["classic", "modern", "compact"]) {
     }
   });
 }
+
+import { readiness } from "./src/components/resume-builder/ats.js";
+test("job matching counts distinct skills and avoids JavaScript matching Java", () => {
+  assert.equal(readiness(normalize()).score, 0);
+  const draft = normalize({ skills: ["JavaScript", "React.js", "SQL"] });
+  const result = readiness(draft, "React React Java SQL");
+  assert.deepEqual(result.missing, ["java"]);
+  assert.equal(result.score, 27);
+  assert.equal(readiness(draft, "unrecognized").score, 10);
+});

@@ -4,7 +4,8 @@ import { normalize } from "../components/resume-builder/resume";
 
 const path = "/resume-builder";
 
-export default function useResumeDraft() {
+export default function useResumeDraft(id) {
+  const active = useRef(id);
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState("Loading draft...");
   const pending = useRef(null);
@@ -20,7 +21,8 @@ export default function useResumeDraft() {
       try {
         while (pending.current) {
           const snapshot = pending.current;
-          await api.put(path, snapshot);
+          const response = await api.put(path, snapshot, { params: { id: active.current || undefined } });
+          active.current = response.data.resume._id;
           if (pending.current === snapshot) pending.current = null;
         }
         setStatus("Saved");
@@ -37,8 +39,9 @@ export default function useResumeDraft() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.get(path, { signal: controller.signal }).then(({ data }) => {
+    api.get(path, { params: { id: id || undefined }, signal: controller.signal }).then(({ data }) => {
       if (controller.signal.aborted) return;
+      active.current = data.resume?._id;
       setDraft(normalize(data.resume || {}));
       setStatus(data.resume ? "Saved" : "New draft");
     }).catch(() => {
@@ -56,7 +59,7 @@ export default function useResumeDraft() {
       window.removeEventListener("beforeunload", warn);
       if (pending.current) save();
     };
-  }, [save]);
+  }, [save, id]);
 
   function change(next) {
     setDraft(next);
@@ -65,5 +68,5 @@ export default function useResumeDraft() {
     clearTimeout(timer.current);
     timer.current = setTimeout(save, 900);
   }
-  return { draft, change, save, status };
+  return { draft, change, save, status, active };
 }

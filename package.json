@@ -1,0 +1,7 @@
+{
+  "name": "campuspilot-local",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.mjs"
+  }
+}

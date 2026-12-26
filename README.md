@@ -57,7 +57,13 @@ All AI features use Groq. If the default model is unavailable, set GROQ_MODEL to
 
 ### 3. Start both apps
 
-From the repository root, run each command in a separate terminal.
+With MongoDB running, start both apps from the repository root and keep the terminal open. The launcher skips servers already running on their configured ports.
+
+```powershell
+npm run dev
+```
+
+To manage the servers separately, use two terminals instead.
 
 ```powershell
 npm run dev --prefix backend
@@ -67,7 +73,7 @@ npm run dev --prefix backend
 npm run dev --prefix frontend
 ```
 
-Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. After registration, the login form pre-fills the saved email. Use the eye buttons on the registration and login forms to show or hide each password independently.
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If login or registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. After registration, the login form pre-fills the saved email. Use the eye buttons on the registration and login forms to show or hide each password independently.
 
 ## Try the student workflow
 

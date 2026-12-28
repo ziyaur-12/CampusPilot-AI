@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
+  Target,
   GraduationCap,
   Mic,
   Briefcase,
@@ -20,6 +21,7 @@ const menus = [
     path: "/dashboard",
     icon: LayoutDashboard,
   },
+  { name: "Placement readiness", path: "/dashboard/readiness", icon: Target },
   { name: "Mock interviews", path: "/dashboard/interviews", icon: Mic },
   { name: "AI Learning", path: "/dashboard/learning", icon: GraduationCap },
   { name: "Find jobs", path: "/dashboard/jobs", icon: Briefcase },

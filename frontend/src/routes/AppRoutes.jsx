@@ -59,6 +59,7 @@ function AppRoutes() {
         <Route path="/dashboard/saved" element={<Jobs view="saved" />} />
         <Route path="/dashboard/applications" element={<Jobs view="applications" />} />
         <Route path="/dashboard/profile" element={<StudentProfile />} />
+        <Route path="/dashboard/readiness" element={<DashboardHome detailed />} />
         <Route path="/dashboard" element={<DashboardHome />} />
         <Route path="/dashboard/resume" element={
           <DashboardLayout><ResumeAnalyzer /></DashboardLayout>

@@ -1,5 +1,5 @@
 import { Upcoming } from "../../components/dashboard/Notifications";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import StatCard from "../../components/dashboard/StatCard";
@@ -7,7 +7,9 @@ import ResumeUploadCard from "../../components/dashboard/ResumeUploadCard";
 import JobDescriptionCard from "../../components/dashboard/JobDescriptionCard";
 import { loadDashboard } from "../../services/studentService";
 
-export default function DashboardHome() {
+const Readiness = lazy(() => import("../../components/dashboard/Readiness"));
+
+export default function DashboardHome({ detailed = false }) {
   const [resume, setResume] = useState(null);
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(false);
@@ -20,14 +22,22 @@ export default function DashboardHome() {
       .then(({ data }) => setStats(data))
       .catch(() => { if (!controller.signal.aborted) setError(true); });
     return () => controller.abort();
-  }, [version]);
+  }, [version, detailed]);
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-7xl space-y-6">
-        <h1 className="text-3xl font-bold text-slate-900">Placement overview</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{detailed ? "Placement readiness" : "Placement overview"}</h1>
         {error ? <p role="alert">Could not load activity. <button className="underline" onClick={refresh}>Retry</button></p>
-          : !stats ? <p role="status">Loading overview...</p> : <>
+          : !stats ? <p role="status">Loading overview...</p> : detailed ? (
+            stats.readiness ? <Suspense fallback={<p>Loading charts...</p>}><Readiness data={stats.readiness} /></Suspense>
+              : <p>Restart the backend to load readiness data.</p>
+          ) : <>
+            {stats.readiness && <Link to="/dashboard/readiness" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-5 text-violet-900">
+              <div><h2 className="text-lg font-bold">Placement readiness &rarr;</h2>
+                <p className="text-sm">{stats.readiness.measured} of 4 areas measured &middot; View progress and next steps</p></div>
+              <strong className="text-2xl">{stats.readiness.score == null ? "Pending" : stats.readiness.score + "/100"}</strong>
+            </Link>}
             <section className="rounded-2xl bg-slate-900 p-6 text-white">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-xl font-semibold">Profile {stats.progress.percent}% complete</h2>
@@ -63,10 +73,10 @@ export default function DashboardHome() {
               </ul>
             </section>
           </>}
-        <div className="grid gap-6 xl:grid-cols-2">
+        {!detailed && <div className="grid gap-6 xl:grid-cols-2">
           <ResumeUploadCard onResumeUploaded={value => { setResume(value); refresh(); }} onRefresh={refresh} />
           <JobDescriptionCard key={resume?._id} uploadedResume={resume} onRefresh={refresh} />
-        </div>
+        </div>}
       </div>
     </DashboardLayout>
   );

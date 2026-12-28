@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 9 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 10 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -20,6 +20,14 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Placement readiness
+
+Open **Dashboard > Placement readiness** at /dashboard/readiness. The student dashboard API returns the signed-in student's readiness data. No extra Groq calls are made.
+
+- The score averages the latest available resume analysis, job match, mock interview and quiz (correct answers times 20). Zero counts. Missing scores stay pending. The radar appears after all four are available. Results may reflect different roles and job descriptions. This is a preparation indicator, not a hiring forecast.
+- Today's priorities link to the two missing or lowest areas and the first unfinished study task, if available. Topics below 4/5 on their latest recorded quiz appear for revision. Role summaries use the latest mock score per role.
+- Six rolling seven-day windows show mean quiz and mock scores per attempt. Practice on consecutive IST days through today or yesterday counts toward the streak. Calculations use up to 200 recent completed interviews and 200 new quiz summaries (topic, score and submission time). Older quizzes have no reliable submission date. Only the current legacy result can contribute to the score before replacement.
 
 ## Quick start
 
@@ -276,4 +284,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 7 | AI learning and career guidance | Complete |
 | 8 | Mock interviews and assessments | Complete |
 | 9 | Admin panel | Complete |
-| 10 | End-to-end testing, responsive review and deployment | Next |
+| 9.5 | LaTeX resume builder and version history | Complete |
+| 10 | Placement readiness dashboard | Complete |
+| Future | End-to-end testing, responsive review and deployment | Next |

@@ -142,6 +142,9 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal((await call(one, path, { answers, score: 5 })).status, 400);
     assert.equal((await json(one, path, { answers })).quiz.score, 4);
     assert.equal((await json(one, "/dashboard")).learning.score, 4);
+    const result = (await json(one, "/dashboard")).readiness;
+    assert.equal(result.metrics[0].score, 80);
+    assert.equal(result.streak, 1);
     assert.equal((await call(one, path, { answers })).status, 409);
     delete process.env.GROQ_API_KEY;
     assert.equal((await call(one, "/chat", { question: "Help" })).status, 503);

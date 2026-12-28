@@ -19,6 +19,7 @@ const learning = new mongoose.Schema({
   chat: [{ question: String, answer: String, at: Date }],
   plans: [plan],
   quiz,
+  attempts: [{ _id: false, topic: String, score: Number, at: Date }],
 }, { timestamps: true });
 
 export default mongoose.model("Learning", learning);

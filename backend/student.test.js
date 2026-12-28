@@ -1,3 +1,4 @@
+import { readiness } from "./utils/readiness.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -122,12 +123,33 @@ test("account profiles and dashboards with local MongoDB", {
   assert.equal(stats.progress.percent, 100);
   assert.equal(stats.count, 1);
   assert.equal(stats.ats, 0);
+  assert.equal(stats.readiness.score, 43);
   assert.equal(stats.match, 85);
   assert.equal(stats.activity.length, 5);
   const other = await dashboard(two);
   assert.equal(other.count, 0);
+  assert.equal(other.readiness.score, null);
   assert.equal(other.ats, null);
   assert.equal(other.activity.length, 1);
   await request(one, "/profile", { ...data, projects: [] });
   assert.deepEqual((await dashboard(one)).progress.missing, ["Project or experience"]);
+});
+
+test("readiness counts IST practice dates once and separates weekly results", () => {
+  const attempts = [
+    { topic: "SQL", score: 0, at: "2026-12-21T01:00Z" },
+    { topic: "sql", score: 5, at: "2026-12-27T18:29Z" },
+    { topic: "Java", score: 3, at: "2026-12-27T18:30Z" },
+  ];
+  const mocks = [
+    { role: "Developer", completedAt: "2026-12-28T03:00Z", score: 80 },
+    { role: "developer", completedAt: "2026-12-27T05:00Z", score: 40 },
+  ];
+  const result = readiness({ learning: { attempts }, mocks }, "2026-12-28T09:00Z");
+  assert.equal(result.streak, 2);
+  assert.equal(result.score, 70);
+  assert.deepEqual(result.weak.map(a => a.topic), ["Java"]);
+  assert.deepEqual(result.weeks.map(w => w.score), [null, null, null, null, 0, 70]);
+  assert.deepEqual(result.roles, [{ role: "Developer", count: 2, score: 80 }]);
+  assert.equal(readiness({ learning: { attempts } }, "2026-12-30T09:00Z").streak, 0);
 });

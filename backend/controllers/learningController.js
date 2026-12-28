@@ -170,7 +170,8 @@ export async function submitQuiz(req, res) {
   const { answers } = input.data;
   const score = state.quiz.questions.filter((q, i) => answers[i] === q.correct).length;
   const saved = await Learning.findOneAndUpdate(match,
-    { $set: { "quiz.answers": answers, "quiz.score": score } }, { returnDocument: "after" }).lean();
+    { $set: { "quiz.answers": answers, "quiz.score": score },
+      $push: { attempts: { $each: [{ topic: state.quiz.topic, score, at: new Date() }], $slice: -200 } } }, { returnDocument: "after" }).lean();
   if (!saved) return res.status(409).json({ message: "Quiz changed. Refresh to see the latest quiz." });
   res.json({ quiz: saved.quiz });
 }

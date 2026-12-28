@@ -1,3 +1,5 @@
+import Interview from "../models/Interview.js";
+import { readiness } from "../utils/readiness.js";
 import Learning from "../models/Learning.js";
 import { z } from "zod";
 import User from "../models/User.js";
@@ -78,7 +80,7 @@ export async function saveProfile(req, res) {
 
 export async function getDashboard(req, res) {
   const owner = { user: req.user._id };
-  const [user, count, uploads, analyses, matches, applications, learning] = await Promise.all([
+  const [user, count, uploads, analyses, matches, applications, learning, mocks] = await Promise.all([
     User.findById(owner.user).select("+profile +profileUpdates -password"),
     Resume.countDocuments(owner),
     Resume.find(owner).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
@@ -87,7 +89,9 @@ export async function getDashboard(req, res) {
     Resume.find({ ...owner, "jobMatch.analyzedAt": { $ne: null } })
       .sort({ "jobMatch.analyzedAt": -1 }).limit(8).select("jobMatch.matchScore jobMatch.analyzedAt").lean(),
     Application.find({ student: owner.user }).sort({ createdAt: -1 }).limit(8).select("createdAt").lean(),
-    Learning.findOne({ student: owner.user }).select({ plans: { $slice: -1 }, "quiz.score": 1 }).lean(),
+    Learning.findOne({ student: owner.user }).select({ plans: { $slice: -1 }, "quiz.score": 1, "quiz.topic": 1, attempts: 1 }).lean(),
+    Interview.find({ student: owner.user, completedAt: { $ne: null } })
+      .sort({ completedAt: -1 }).limit(200).select("completedAt score role weaknesses").lean(),
   ]);
   const plan = learning?.plans?.at(-1);
   const activity = [
@@ -100,6 +104,8 @@ export async function getDashboard(req, res) {
   ].filter(item => item.at).sort((a, b) => b.at - a.at).slice(0, 8);
   res.json({
     progress: progress(profileData(user)), count, activity,
+    readiness: readiness({ learning, mocks, goal: user.profile?.goal,
+      ats: analyses[0]?.analysis.atsScore, match: matches[0]?.jobMatch.matchScore }),
     learning: { goal: plan?.goal, total: plan?.tasks.length, done: plan?.tasks.filter(task => task.done).length,
       score: learning?.quiz?.score },
     ats: analyses[0]?.analysis.atsScore ?? null,

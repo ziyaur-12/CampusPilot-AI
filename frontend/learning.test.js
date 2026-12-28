@@ -10,6 +10,14 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("interviewer voice matches the selected accent and falls back to English", async () => {
+    const { chooseVoice } = await vite.ssrLoadModule("/src/components/dashboard/InterviewVoice.jsx");
+    const voices = [{ lang: "fr-FR" }, { lang: "en_US" }, { lang: "en-IN" }];
+    assert.equal(chooseVoice(voices, "en-IN"), voices[2]);
+    assert.equal(chooseVoice(voices, "en-US"), voices[1]);
+    assert.equal(chooseVoice(voices.slice(0, 2), "en-IN"), voices[1]);
+    assert.equal(chooseVoice([], "en-IN"), undefined);
+  });
   await t.test("interview report and voice fallback", async () => {
     const { Report } = await vite.ssrLoadModule("/src/pages/dashboard/Interviews.jsx");
     const { default: Voice } = await vite.ssrLoadModule("/src/components/dashboard/InterviewVoice.jsx");

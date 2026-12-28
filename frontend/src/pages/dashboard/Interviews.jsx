@@ -63,6 +63,7 @@ function Setup({ run, resumes }) {
       <p className="text-sm">New PDFs are saved to your uploads. Extracted resume text is sent to Groq to generate questions.</p>
     </div>}
     <p className="text-sm text-slate-600">Five AI-generated practice questions. Groq receives your settings and, when you request feedback, your answers. Avoid sharing private information.</p>
+    <InterviewVoice preview question="Welcome to your interview. Could you tell me a little about yourself?" />
     <button className={primary}>Start interview</button>
   </form>;
 }
@@ -137,17 +138,17 @@ function Session({ row, run, listening, setListening, setDirty }) {
       <details key={index} className="mt-2"><summary className="cursor-pointer font-semibold">Need a first sentence?</summary>
         <p className="mt-2">{starters[index]}</p></details>
     </div>}
-    <InterviewVoice key={index} autoRead={row.type === "English Coach"} question={row.questions[index]} onListening={setListening}
+    <InterviewVoice key={index} autoRead question={row.questions[index]} onListening={setListening}
       append={text => { setValue(prev => (prev + " " + text).trim()); setDirty(true); }} />
     <label className="block">Your answer
       <textarea className={input} rows={8} value={value} maxLength={2500}
         onChange={e => { setValue(e.target.value); setDirty(true); }} />
     </label>
-    <p className="text-sm">{value.length}/2500 characters · Save each answer before leaving.</p>
+    <p className="text-sm">{value.length}/2500 characters · Send each answer before leaving. Only text is saved.</p>
     {row.type === "English Coach" && value && <button type="button" className={secondary} disabled={listening}
       onClick={() => { setValue(""); setDirty(true); }}>Clear and retry</button>}
     <button disabled={listening || !value.trim() || value.length > 2500} className={primary} onClick={save}>
-      {row.answers.length === 5 || index === 4 ? "Save and review" : "Save and continue"}
+      {row.answers.length === 5 || index === 4 ? "Send answer and review" : "Send answer and continue"}
     </button>
   </section>;
 }

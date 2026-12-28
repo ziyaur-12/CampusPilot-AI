@@ -5,6 +5,14 @@ import { card, primary, secondary, input } from "../../components/dashboard/JobU
 import { uploadResume } from "../../services/resumeService";
 import api from "../../api/api";
 
+const starters = [
+  "I am a student interested in ...",
+  "I am interested in this role because ...",
+  "In my project, I worked on ...",
+  "One challenge I faced was ... I handled it by ...",
+  "I want to improve my ... by ...",
+];
+
 function Setup({ run, resumes }) {
   const [type, setType] = useState("Technical");
   const [resumeId, setResumeId] = useState("");
@@ -30,11 +38,16 @@ function Setup({ run, resumes }) {
   }
   return <form className={card + " space-y-5"} onSubmit={start}>
     <h2 className="text-xl font-bold">Set up a practice session</h2>
+    <button type="button" aria-pressed={type === "English Coach"} onClick={() => setType("English Coach")}
+      className="block w-full rounded-xl border border-violet-200 bg-violet-50 p-4 text-left text-violet-950 aria-pressed:ring-2 aria-pressed:ring-violet-600">
+      <strong className="block text-lg">{type === "English Coach" ? "English Coach selected" : "Practice speaking with English Coach"}</strong>
+      <span className="text-sm">Five spoken questions at your pace. Get Hinglish tips and clearer English versions of your answers.</span>
+    </button>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Target role<input className={input} name="role" required maxLength={120} placeholder="Backend developer" /></label>
       <label>Company (optional)<input className={input} name="company" maxLength={120} /></label>
       <label>Interview type<select className={input} value={type} onChange={e => setType(e.target.value)}>
-        <option>Technical</option><option>HR</option><option>Resume</option>
+        <option>English Coach</option><option>Technical</option><option>HR</option><option>Resume</option>
       </select></label>
       <label>Difficulty<select className={input} name="difficulty">
         <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
@@ -58,7 +71,7 @@ export function Report({ row }) {
   return <section className={card + " space-y-5 break-words"}>
     <div className="rounded-xl bg-slate-900 p-5 text-white">
       <p>Practice score</p><h2 className="text-4xl font-bold">{row.score}/100</h2>
-      <p className="mt-2 text-sm">AI feedback on answer content only. This score does not predict hiring decisions.</p>
+      <p className="mt-2 text-sm">{row.type === "English Coach" ? "Based on transcript clarity, grammar and relevance. Accent and pronunciation are not evaluated." : "AI feedback on answer content only."} This score does not predict hiring decisions.</p>
     </div>
     {[["Strengths", row.strengths], ["Weaknesses", row.weaknesses], ["Next steps", row.nextSteps]].map(([title, notes]) =>
       <div key={title}><h3 className="font-bold">{title}</h3>
@@ -67,10 +80,27 @@ export function Report({ row }) {
     <h3 className="text-lg font-bold">Question review</h3>
     {row.questions.map((question, i) => <details key={i} className="rounded-xl bg-slate-50 p-4">
       <summary className="cursor-pointer font-semibold">{i + 1}. {question} · {row.feedback[i].points}/10</summary>
-      <p className="my-3 whitespace-pre-wrap">{row.answers[i]}</p>
+      <p className="my-3 whitespace-pre-wrap"><strong>Your answer: </strong>{row.answers[i]}</p>
       <p className="text-violet-800">{row.feedback[i].advice}</p>
+      {row.feedback[i].rewrite && <Rehearse text={row.feedback[i].rewrite} />}
     </details>)}
   </section>;
+}
+
+function Rehearse({ text }) {
+  const [attempt, setAttempt] = useState("");
+  const [listening, setListening] = useState(false);
+  return <div className="mt-4 space-y-3 rounded-xl bg-white p-4">
+    <h4 className="font-semibold text-teal-800">Try saying it this way</h4>
+    <p>{text}</p>
+    <InterviewVoice question={text} onListening={setListening}
+      append={words => setAttempt(prev => (prev + " " + words).trim().slice(0, 2500))} />
+    <label className="block text-sm">Practice again (not saved or graded)
+      <textarea className={input} rows={3} value={attempt} maxLength={2500}
+        onChange={e => setAttempt(e.target.value)} />
+    </label>
+    <button type="button" className={secondary} disabled={listening} onClick={() => setAttempt("")}>Clear practice</button>
+  </div>;
 }
 
 function Session({ row, run, listening, setListening, setDirty }) {
@@ -102,13 +132,20 @@ function Session({ row, run, listening, setListening, setDirty }) {
     <p className="text-sm font-semibold text-violet-700">Question {index + 1} of 5</p>
     <progress className="w-full accent-violet-700" value={row.answers.length} max={5} />
     <h2 className="break-words text-xl font-bold">{row.questions[index]}</h2>
-    <InterviewVoice key={index} question={row.questions[index]} onListening={setListening}
+    {row.type === "English Coach" && <div className="rounded-xl bg-violet-50 p-4 text-sm text-violet-950">
+      <p>Take your time. Start with one short sentence, then give an example. You can pause and try again.</p>
+      <details key={index} className="mt-2"><summary className="cursor-pointer font-semibold">Need a first sentence?</summary>
+        <p className="mt-2">{starters[index]}</p></details>
+    </div>}
+    <InterviewVoice key={index} autoRead={row.type === "English Coach"} question={row.questions[index]} onListening={setListening}
       append={text => { setValue(prev => (prev + " " + text).trim()); setDirty(true); }} />
     <label className="block">Your answer
       <textarea className={input} rows={8} value={value} maxLength={2500}
         onChange={e => { setValue(e.target.value); setDirty(true); }} />
     </label>
     <p className="text-sm">{value.length}/2500 characters · Save each answer before leaving.</p>
+    {row.type === "English Coach" && value && <button type="button" className={secondary} disabled={listening}
+      onClick={() => { setValue(""); setDirty(true); }}>Clear and retry</button>}
     <button disabled={listening || !value.trim() || value.length > 2500} className={primary} onClick={save}>
       {row.answers.length === 5 || index === 4 ? "Save and review" : "Save and continue"}
     </button>

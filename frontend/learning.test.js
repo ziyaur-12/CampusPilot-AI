@@ -18,6 +18,11 @@ test("learning views", async t => {
     const html = renderToStaticMarkup(createElement(Report, { row }));
     assert.match(html, /80\/100/);
     assert.match(html, /Show a query/);
+    row.type = "English Coach";
+    row.feedback[0].rewrite = "I use SQL to query data.";
+    const coach = renderToStaticMarkup(createElement(Report, { row }));
+    assert.match(coach, /I use SQL to query data/);
+    assert.match(coach, /Practice again/);
     assert.match(renderToStaticMarkup(createElement(Voice)), /Type your answer/);
   });
   const { Roadmap, Quiz } = await vite.ssrLoadModule("/src/pages/dashboard/Learning.jsx");

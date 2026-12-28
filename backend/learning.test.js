@@ -47,6 +47,25 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     return response.json();
   }
 
+  await t.test("English Coach requires five rewrites and persists the report", async () => {
+    const questions = Array.from({ length: 5 }, (_, i) => "Prompt " + i);
+    reply = JSON.stringify({ questions });
+    const response = await call(one, "/interviews", { role: "Developer", type: "English Coach", difficulty: "Beginner" });
+    assert.equal(response.status, 201);
+    const row = await response.json();
+    const path = "/interviews/" + row._id;
+    const saved = await json(one, path + "/answers", { revision: row.__v, answers: questions.map(() => "I build app") }, "PUT");
+    const body = { revision: saved.__v };
+    const feedback = questions.map(() => ({ points: 6, advice: "Article add karo." }));
+    const report = { feedback, strengths: ["Focus"], weaknesses: ["Grammar"], nextSteps: ["Practice"] };
+    reply = JSON.stringify(report);
+    assert.equal((await call(one, path + "/evaluate", body)).status, 502);
+    report.feedback.forEach(item => item.rewrite = "I build an app.");
+    reply = JSON.stringify(report);
+    assert.equal((await json(one, path + "/evaluate", body)).score, 60);
+    assert.equal((await json(one, "/interviews"))[0].feedback[0].rewrite, "I build an app.");
+  });
+
   await t.test("mock interview ownership, resume selection and report scoring", async () => {
     const settings = { role: "Developer", type: "Resume", difficulty: "Beginner", company: "Example" };
     assert.equal((await call(recruiter, "/interviews")).status, 403);

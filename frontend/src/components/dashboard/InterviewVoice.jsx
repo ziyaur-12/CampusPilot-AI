@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function InterviewVoice({ question, append, onListening }) {
+export default function InterviewVoice({ question, append, onListening, autoRead = false }) {
   const recognition = useRef(null);
   const [active, setActive] = useState(false);
   const [message, setMessage] = useState("");
@@ -15,6 +15,18 @@ export default function InterviewVoice({ question, append, onListening }) {
     }
     speaker?.cancel();
   }, [speaker]);
+
+  function read(rate = 1) {
+    speaker.cancel();
+    const speech = new SpeechSynthesisUtterance(question);
+    speech.lang = "en-IN";
+    speech.rate = rate;
+    speaker.speak(speech);
+  }
+
+  useEffect(() => {
+    if (autoRead && speaker) read(0.85);
+  }, [question, autoRead, speaker]);
 
   function dictate() {
     if (active) return recognition.current.stop();
@@ -42,12 +54,8 @@ export default function InterviewVoice({ question, append, onListening }) {
 
   return <div className="space-y-2 text-sm">
     <div className="flex flex-wrap gap-4 font-semibold text-violet-700">
-      {speaker && <button type="button" disabled={active} onClick={() => {
-        speaker.cancel();
-        const speech = new SpeechSynthesisUtterance(question);
-        speech.lang = "en-IN";
-        speaker.speak(speech);
-      }}>Read question aloud</button>}
+      {speaker && <button type="button" disabled={active} onClick={() => read()}>Read question aloud</button>}
+      {speaker && <button type="button" disabled={active} onClick={() => read(0.7)}>Play slowly</button>}
       {speaker && <button type="button" onClick={() => speaker.cancel()}>Stop reading</button>}
       {Recognition && <button type="button" onClick={dictate}>{active ? "Stop dictation" : "Dictate answer"}</button>}
     </div>

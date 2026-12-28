@@ -12,7 +12,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Recruiter dashboard | Company logo, business details, recruiter contact information, profile completion, target roles, hiring type and work mode. |
 | Job portal | Search and filter listings, save jobs, apply with a PDF, review applications and download submitted resumes as the listing owner. |
 | Application tracking | Status filters, application timelines, interview scheduling, upcoming interviews and private in-app notifications for both roles. |
-| Mock interviews | Technical, HR and resume practice with optional voice controls, saved answers and question-level feedback. |
+| Mock interviews | English Coach, technical, HR and resume practice with optional voice controls, saved answers and question-level feedback. |
 | AI Learning | Role-based skill analysis, weekly plans, company practice, project ideas, mentor chat and scored quizzes. |
 | Admin panel | Account access, recruiter and company verification, listing moderation, application statistics and Groq usage. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
@@ -155,12 +155,14 @@ Company practice is generated from the supplied name and role without live hirin
 
 Students can open **Mock interviews** at `/dashboard/interviews`.
 
-1. Choose Technical, HR or Resume, enter the target role and select a difficulty. Add a company for tailored practice. Questions are AI-generated practice material, not official company questions.
+1. Choose English Coach, Technical, HR or Resume, enter the target role and select a difficulty. Add a company for tailored practice. Questions are AI-generated practice material, not official company questions.
 2. For resume practice, choose one of your uploaded resumes or upload a text-based PDF up to 5 MB. New uploads are saved with your resumes. The server sends up to 8,000 characters of extracted text to Groq for question generation.
 3. Answer five questions. Type or use **Dictate answer** where available. Stop dictation, check the transcript and save each answer before leaving. **Interview history** reopens a session at the first unanswered question.
 4. Review or edit saved answers, then select **Finish and get feedback**. Groq evaluates the submitted text. The backend adds five scores out of ten and doubles the sum for a score out of 100. Reopen completed reports to review answers, feedback, strengths, weaknesses and suggested next steps.
 
-The app saves interview text and reports in MongoDB. Browser speech features depend on browser support and microphone permissions. Dictation uses Indian English and may send audio to the browser's speech provider. CampusPilot does not store audio. The score reflects answer content only and is a practice estimate. Reading saved reports and saving answers do not require Groq calls.
+**English Coach** uses five short spoken prompts covering introductions, motivation, projects, challenges and learning goals. Select Beginner for a gentle start. If automatic playback is blocked, use **Play slowly**. Open **Need a first sentence?** for a starter. Correct any dictation errors before saving. Expand each question in the report for Roman Hinglish advice and an English rewrite. You can listen and rehearse the rewrite without changing the saved score. Check suggested wording against your own experience.
+
+The app saves interview text and reports in MongoDB. Browser speech features depend on browser support and microphone permissions. Dictation uses Indian English and may send audio to the browser's speech provider. CampusPilot does not store audio. English Coach estimates clarity, grammar and relevance from text. Other modes assess content. No mode evaluates pronunciation, accent or confidence. Reading saved reports and saving answers do not require Groq calls.
 
 ## Build a resume
 

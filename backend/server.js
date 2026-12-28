@@ -17,7 +17,7 @@ import authRoutes from "./routes/authRoutes.js";
 dotenv.config();
 
 
-connectDB();
+await connectDB();
 
 const app = express();
 

@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
 
 const folder = name => fileURLToPath(new URL(name + "/", import.meta.url));
 const env = parseEnv(readFileSync(new URL("./backend/.env", import.meta.url), "utf8"));
@@ -13,18 +14,25 @@ function stop() {
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
-async function start(name, port, args) {
-  const url = "http://localhost:" + port;
+async function running(name, url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
     const body = await response.text();
     if (!body.includes(name === "backend" ? "CampusPilot AI Backend" : "/@vite/client")) {
       throw new Error("Another service is running at " + url);
     }
-    console.log(name + " already running at " + url);
-    return;
+    return true;
   } catch (err) {
     if (err.cause?.code !== "ECONNREFUSED") throw err;
+    return false;
+  }
+}
+
+async function start(name, port, args) {
+  const url = "http://localhost:" + port;
+  if (await running(name, url)) {
+    console.log(name + " already running at " + url);
+    return;
   }
   const child = spawn(process.execPath, args, { cwd: folder(name), stdio: "inherit" });
   children.add(child);
@@ -33,6 +41,14 @@ async function start(name, port, args) {
     if (code) process.exitCode = code;
     stop();
   });
+  if (name === "backend") {
+    const deadline = Date.now() + 45000;
+    while (children.has(child) && Date.now() < deadline) {
+      await delay(250);
+      if (await running(name, url)) return;
+    }
+    throw new Error("Backend did not start. Check MongoDB and backend/.env, then rerun npm run dev.");
+  }
 }
 
 try {

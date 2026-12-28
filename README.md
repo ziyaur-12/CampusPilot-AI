@@ -57,7 +57,7 @@ All AI features use Groq. If the default model is unavailable, set GROQ_MODEL to
 
 ### 3. Start both apps
 
-With MongoDB running, start both apps from the repository root and keep the terminal open. The launcher skips servers already running on their configured ports.
+After each restart, run this command from either the repository root or the frontend folder. Keep the terminal open. Both commands use the same launcher. It reuses running servers and waits for the backend to connect to MongoDB before starting Vite. If the UI is already open, run the command again to start a missing backend, then refresh the page.
 
 ```powershell
 npm run dev
@@ -70,7 +70,7 @@ npm run dev --prefix backend
 ```
 
 ```powershell
-npm run dev --prefix frontend
+npm run dev:ui --prefix frontend
 ```
 
 Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Check [localhost:5000](http://localhost:5000) for the backend status. Keep both processes running. If login or registration shows “Cannot reach the server”, check the backend terminal and MongoDB connection before retrying. After registration, the login form pre-fills the saved email. Use the eye buttons on the registration and login forms to show or hide each password independently.

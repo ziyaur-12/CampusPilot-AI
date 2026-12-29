@@ -1,3 +1,4 @@
+import { startDictation } from "./dictation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 
@@ -18,6 +19,7 @@ const button = "inline-flex items-center gap-2 rounded-lg border border-violet-2
 
 export default function InterviewVoice({ question, append, onListening, autoRead = false, preview = false }) {
   const recognition = useRef(null);
+  const panel = useRef(null);
   const playback = useRef(null);
   const [active, setActive] = useState(false);
   const [message, setMessage] = useState("");
@@ -75,42 +77,39 @@ export default function InterviewVoice({ question, append, onListening, autoRead
   useEffect(() => stop, [stop]);
 
   useEffect(() => () => {
-    const current = recognition.current;
-    if (current) {
-      current.onresult = current.onend = current.onerror = null;
-      current.abort();
-    }
+    recognition.current?.dispose();
   }, []);
+
+  useEffect(() => {
+    const details = panel.current?.closest("details");
+    if (!details) return;
+    function checkOpen() {
+      if (!details.open) {
+        recognition.current?.stop();
+        stop();
+      }
+    }
+    details.addEventListener("toggle", checkOpen);
+    return () => details.removeEventListener("toggle", checkOpen);
+  }, [stop]);
 
   function dictate() {
     if (active) return recognition.current.stop();
     stop();
     setMessage("");
-    try {
-      const mic = new Recognition();
-      mic.lang = "en-IN";
-      mic.continuous = true;
-      mic.interimResults = true;
-      recognition.current = mic;
-      mic.onresult = event => {
-        let pending = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) append(event.results[i][0].transcript);
-          else pending += event.results[i][0].transcript;
-        }
-        setPartial(pending);
-      };
-      mic.onerror = () => setMessage("Dictation unavailable. Check microphone permission or type your answer.");
-      mic.onend = () => { setPartial(""); setActive(false); onListening(false); };
-      mic.start();
-      setActive(true);
-      onListening(true);
-    } catch {
-      setMessage("Unable to start dictation. You can type instead.");
-    }
+    setActive(true);
+    onListening(true);
+    recognition.current = startDictation(Recognition, {
+      append, partial: setPartial,
+      finish(reason) {
+        setActive(false);
+        onListening(false);
+        setMessage(reason || "Review your transcript. Press Speak answer to add more.");
+      },
+    });
   }
 
-  return <div className="space-y-3 rounded-xl border border-violet-100 bg-violet-50 p-4 text-sm">
+  return <div ref={panel} className="space-y-3 rounded-xl border border-violet-100 bg-violet-50 p-4 text-sm">
     {speaker ? <>
       <div className="flex flex-wrap items-center gap-3">
         <label className="font-semibold">Interviewer voice
@@ -141,7 +140,7 @@ export default function InterviewVoice({ question, append, onListening, autoRead
       className={"inline-flex items-center gap-2 rounded-lg px-4 py-3 font-semibold text-white " + (active ? "bg-red-700" : "bg-violet-700")}>
       {active ? <><Square size={17} /> Stop &amp; review</> : <><Mic size={17} /> Speak answer</>}
     </button>}
-    <p role="status">{active ? "Listening... " + partial : message}</p>
+    <p role="status">{active ? "Listening... " + (partial || "Press Stop & review when finished.") : message}</p>
     {!preview && <p className="text-slate-600">{Recognition ?
       "Your browser may send audio to its speech provider. Check the English transcript before sending." :
       "Dictation is unavailable in this browser. Type your answer below."}</p>}

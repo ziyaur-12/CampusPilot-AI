@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Coding = lazy(() => import("../pages/dashboard/Coding"));
 import Admin from "../pages/dashboard/Admin";
 import Interviews from "../pages/dashboard/Interviews";
 import Learning from "../pages/dashboard/Learning";
@@ -52,6 +54,7 @@ function AppRoutes() {
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/coding" element={<Suspense fallback={<p>Loading editor...</p>}><Coding /></Suspense>} />
         <Route path="/dashboard/interviews" element={<Interviews />} />
         <Route path="/dashboard/learning" element={<Learning />} />
         <Route path="/dashboard/jobs" element={<Jobs />} />

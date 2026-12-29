@@ -18,11 +18,13 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.5.7",
+    "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-query": "^5.101.4",
     "axios": "^1.19.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "lucide-react": "^1.28.0",
+    "monaco-editor": "^0.52.2",
     "pdfmake": "^0.3.16",
     "react-hook-form": "^7.83.0",
     "react-hot-toast": "^2.6.0",

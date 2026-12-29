@@ -1,3 +1,4 @@
+import codingRoutes from "./routes/codingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
 import learningRoutes from "./routes/learningRoutes.js";
@@ -36,6 +37,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Routes
+app.use("/api/coding", codingRoutes);
 app.use("/api/interviews", interviews);
 app.use("/api/learning", learningRoutes);
 app.use("/api/admin", adminRoutes);

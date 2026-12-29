@@ -1,7 +1,7 @@
 const day = date => Math.floor((new Date(date).getTime() + 330 * 60000) / 86400000);
 const mean = values => values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
-export function readiness({ learning, mocks = [], goal, ats, match }, now = new Date()) {
+export function readiness({ learning, coding, mocks = [], goal, ats, match }, now = new Date()) {
   const attempts = learning?.attempts || [];
   const plan = learning?.plans?.at(-1);
   const quiz = attempts.at(-1) || learning?.quiz;
@@ -12,6 +12,7 @@ export function readiness({ learning, mocks = [], goal, ats, match }, now = new 
     { label: "Interview", score: latest?.score ?? null, path: "interviews",
       task: latest?.weaknesses?.[0] ? "Practice: " + latest.weaknesses[0] : "Complete a mock interview" },
     { label: "Resume", score: ats ?? null, path: "resume", task: ats == null ? "Analyze your resume" : "Review your resume feedback" },
+    { label: "Coding", score: coding?.score ?? null, path: "coding", task: "Try the daily coding challenge" },
     { label: "Job fit", score: match ?? null, path: "resume", task: "Compare your resume with a target job" },
   ];
   const scored = metrics.filter(m => m.score != null);

@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 10 complete** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 11 - Coding playground** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -21,11 +21,28 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
 
+## Coding playground
+
+Open [Coding playground](http://localhost:5173/dashboard/coding) as a student. Seven original integer-array problems rotate daily at midnight IST. The Monaco editor loads locally on demand. Complete the supplied solve function and return one integer. For Array sum in JavaScript, try the following.
+
+```js
+function solve(a) {
+  return a.reduce((sum, value) => sum + value, 0);
+}
+```
+
+- **Run code** checks two public examples. **Submit code** grades those examples and six hidden cases. Only example output and aggregate results are returned. The latest submission percentage counts toward readiness, including a zero. This practice tool uses a small fixed case bank.
+- The last 500 submissions power the solved count, history and 12-week activity heatmap. The database stores metadata and scores. Source drafts live in the current page until navigation or refresh. AI hint and error explanation send code to Groq on demand. Never paste secrets.
+- JavaScript uses a fresh QuickJS WebAssembly context per case in a worker, with a 16 MiB runtime heap limit, 300 ms execution budget per case and a six-second worker deadline. No Node APIs are provided to submitted code. Before public deployment, isolate runners on dedicated infrastructure and add per-user request quotas.
+- For hosted C, C++, Java and Python, subscribe to [Judge0 CE on RapidAPI](https://rapidapi.com/judge0-official/api/judge0-ce/pricing). Review quotas and charges first. Set JUDGE0_RAPIDAPI_KEY in backend/.env only and restart the backend. This key takes precedence over JUDGE0_URL. Run uses two submissions and Submit uses eight. Queued results may require extra requests. Code and inputs go to Judge0 via RapidAPI.
+- Alternatively, use a trusted [Judge0 CE runner](https://ce.judge0.com/) with synchronous submissions enabled. Set JUDGE0_URL in backend/.env to its base URL and optionally JUDGE0_TOKEN for X-Auth-Token, then restart the backend. The adapter expects language IDs 50, 54, 62 and 71 respectively. Verify these IDs on your instance. Submitted code and inputs go to that runner with network access disabled in the submission request. Without configuration these four options stay disabled.
+- Student API GET /api/coding returns the catalog and personal history. POST /api/coding accepts problem, language, code and action (run, submit, hint or explain).
+
 ## Placement readiness
 
 Open **Dashboard > Placement readiness** at /dashboard/readiness. The student dashboard API returns the signed-in student's readiness data. No extra Groq calls are made.
 
-- The score averages the latest available resume analysis, job match, mock interview and quiz (correct answers times 20). Zero counts. Missing scores stay pending. The radar appears after all four are available. Results may reflect different roles and job descriptions. This is a preparation indicator, not a hiring forecast.
+- The score averages the latest available resume analysis, job match, mock interview, coding submission and quiz (correct answers times 20). Zero counts. Missing scores stay pending. The radar appears after all five are available. Results may reflect different roles and job descriptions. This is a preparation indicator, not a hiring forecast.
 - Today's priorities link to the two missing or lowest areas and the first unfinished study task, if available. Topics below 4/5 on their latest recorded quiz appear for revision. Role summaries use the latest mock score per role.
 - Six rolling seven-day windows show mean quiz and mock scores per attempt. Practice on consecutive IST days through today or yesterday counts toward the streak. Calculations use up to 200 recent completed interviews and 200 new quiz summaries (topic, score and submission time). Older quizzes have no reliable submission date. Only the current legacy result can contribute to the score before replacement.
 
@@ -288,4 +305,5 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 9 | Admin panel | Complete |
 | 9.5 | LaTeX resume builder and version history | Complete |
 | 10 | Placement readiness dashboard | Complete |
+| 11 | Coding playground, daily challenges, AI hints and readiness | JavaScript local, other languages require Judge0 |
 | Future | End-to-end testing, responsive review and deployment | Next |

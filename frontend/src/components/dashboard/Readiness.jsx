@@ -20,7 +20,7 @@ export default function Readiness({ data }) {
           </div>
         </div>
         <div className="min-w-0 flex-1 basis-44">
-          <p className="text-sm font-semibold text-teal-200">{measured} of 4 areas measured</p>
+          <p className="text-sm font-semibold text-teal-200">{measured} of {metrics.length} areas measured</p>
           <h2 className="my-2 break-words text-2xl font-bold">{goal || "Your preparation"}</h2>
           <p className="flex items-center gap-2"><Flame size={18} className="text-orange-300" />{streak} day practice streak</p>
         </div>
@@ -68,13 +68,13 @@ export default function Readiness({ data }) {
       </section>
       <section className={card}>
         <h2 className={heading}>Skill radar</h2>
-        {measured === 4 ? <div className="h-64"><ResponsiveContainer width="100%" height="100%">
+        {measured === metrics.length ? <div className="h-64"><ResponsiveContainer width="100%" height="100%">
           <RadarChart data={metrics} outerRadius="60%">
             <PolarGrid /><PolarAngleAxis dataKey="label" fontSize={12} />
             <PolarRadiusAxis domain={[0,100]} tick={false} axisLine={false} />
             <Radar dataKey="score" stroke="#6d28d9" fill="#8b5cf6" fillOpacity={0.35} /><Tooltip />
           </RadarChart>
-        </ResponsiveContainer></div> : <p className={note}>Complete all four areas to unlock your radar. Still pending: {metrics.filter(m => m.score == null).map(m => m.label).join(", ")}.</p>}
+        </ResponsiveContainer></div> : <p className={note}>Complete all areas to unlock your radar. Still pending: {metrics.filter(m => m.score == null).map(m => m.label).join(", ")}.</p>}
       </section>
       <section className={card}>
         <h2 className={heading}>Interview practice by role</h2>

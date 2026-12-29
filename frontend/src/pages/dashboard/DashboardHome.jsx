@@ -35,7 +35,7 @@ export default function DashboardHome({ detailed = false }) {
           ) : <>
             {stats.readiness && <Link to="/dashboard/readiness" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-5 text-violet-900">
               <div><h2 className="text-lg font-bold">Placement readiness &rarr;</h2>
-                <p className="text-sm">{stats.readiness.measured} of 4 areas measured &middot; View progress and next steps</p></div>
+                <p className="text-sm">{stats.readiness.measured} of {stats.readiness.metrics.length} areas measured &middot; View progress and next steps</p></div>
               <strong className="text-2xl">{stats.readiness.score == null ? "Pending" : stats.readiness.score + "/100"}</strong>
             </Link>}
             <section className="rounded-2xl bg-slate-900 p-6 text-white">

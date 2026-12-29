@@ -1,3 +1,4 @@
+import coding from "./routes/codingRoutes.js";
 import { readiness } from "./utils/readiness.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -34,6 +35,7 @@ test("account profiles and dashboards with local MongoDB", {
   const app = express();
   app.use(express.json(), cookieParser());
   app.use("/recruiter", recruiterRoutes);
+  app.use("/coding", coding);
   app.use(student);
   app.use("/builder", builder);
   const server = app.listen(0, "127.0.0.1");
@@ -131,6 +133,22 @@ test("account profiles and dashboards with local MongoDB", {
   assert.equal(other.readiness.score, null);
   assert.equal(other.ats, null);
   assert.equal(other.activity.length, 1);
+  await t.test("coding examples, submissions, role and readiness isolation", async () => {
+    assert.equal((await request(recruiter, "/coding")).status, 403);
+    const catalog = async user => (await request(user, "/coding")).json();
+    const problem = (await catalog(one)).problems[0];
+    assert.equal(problem.examples.length, 2);
+    assert.equal(problem.cases, undefined);
+    const body = { language: "javascript", code: "function solve(a){return a.reduce((x,y)=>x+y)}", problem: problem.id };
+    const run = async action => (await request(one, "/coding", { ...body, action }, "POST")).json();
+    assert.equal((await run("run")).passed, 2);
+    assert.equal((await catalog(one)).history.length, 0);
+    assert.equal((await run("submit")).passed, 8);
+    assert.equal((await catalog(one)).history.length, 1);
+    assert.equal((await catalog(two)).history.length, 0);
+    assert.equal((await dashboard(one)).readiness.score, 62);
+    assert.equal((await dashboard(two)).readiness.score, null);
+  });
   await request(one, "/profile", { ...data, projects: [] });
   assert.deepEqual((await dashboard(one)).progress.missing, ["Project or experience"]);
 });

@@ -4,7 +4,7 @@ import { logoutUser } from "../../services/authService";
 import api from "../../api/api";
 import { card, primary, secondary, input, JobInfo } from "../../components/dashboard/JobUI";
 
-const tabs = { overview: "Overview", student: "Students", recruiter: "Recruiters", jobs: "Jobs" };
+const tabs = { overview: "Overview", student: "Students", recruiter: "Recruiters", tpo: "College officers", jobs: "Jobs" };
 
 export function Analytics({ data }) {
   const total = data.applications.reduce((sum, item) => sum + item.count, 0);
@@ -63,6 +63,10 @@ export function AdminRecord({ row, change }) {
       </div>
       <button className={secondary} onClick={() => change(row, "blocked")}>{row.blocked ? "Unblock account" : "Block account"}</button>
     </div>
+    {row.role === "tpo" && <div className="flex flex-wrap items-center justify-between gap-2">
+      <strong>{row.college}</strong>
+      <button className={secondary} onClick={() => change(row, "isVerified")}>{row.isVerified ? "Revoke approval" : "Approve college officer"}</button>
+    </div>}
     {row.role === "recruiter" && <>
       <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
         <p className="font-bold">{profile?.company || "Company details pending"}</p>
@@ -107,7 +111,7 @@ function Directory({ tab }) {
 
   async function change(row, field) {
     const action = { blocked: row.blocked ? "Unblock" : "Block", hidden: row.hidden ? "Restore" : "Hide",
-      isVerified: row.isVerified ? "Revoke recruiter verification for" : "Verify recruiter",
+      isVerified: row.isVerified ? "Revoke verification for" : "Verify account",
       companyVerified: row.companyVerified ? "Revoke company verification for" : "Verify company" }[field];
     if (!window.confirm(action + " " + (field === "companyVerified" ? row.recruiter?.company : row.email || row.title) + "?")) return;
     setBusy(true);
@@ -134,7 +138,7 @@ function Directory({ tab }) {
       <select className={input} name="filter" aria-label="Filter">
         <option value="all">All records</option>
         {tab === "jobs" ? <option value="hidden">Hidden</option> : <option value="blocked">Blocked</option>}
-        {tab === "recruiter" && <option value="pending">Verification pending</option>}
+        {["recruiter","tpo"].includes(tab) && <option value="pending">Verification pending</option>}
       </select>
       <button className={primary}>Search</button>
     </form>}

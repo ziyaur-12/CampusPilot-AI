@@ -9,7 +9,9 @@ import generateToken from "../utils/generateToken.js";
 export const register = async (req, res) => {
   try {
     const { fullName, email, password, role = "student" } = req.body ?? {};
-    if (!["student", "recruiter"].includes(role)) {
+    const college = role === "tpo" && typeof req.body.college === "string" ? req.body.college.trim() : undefined;
+    if (role === "tpo" && (!college || college.length > 160)) return res.status(400).json({ message: "Enter your college name." });
+    if (!["student", "recruiter", "tpo"].includes(role)) {
       return res.status(400).json({ success: false, message: "Invalid account type" });
     }
 
@@ -41,6 +43,7 @@ export const register = async (req, res) => {
       fullName,
       email,
       password: hashedPassword,
+      college,
       role,
     });
 

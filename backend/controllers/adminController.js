@@ -27,7 +27,7 @@ export async function overview(req, res) {
 const query = z.object({
   page: z.coerce.number().int().min(1).max(100000).default(1),
   q: z.string().trim().max(100).default(""),
-  role: z.enum(["student", "recruiter"]).default("student"),
+  role: z.enum(["student", "recruiter", "tpo"]).default("student"),
   filter: z.enum(["all", "blocked", "pending", "hidden"]).default("all"),
 });
 
@@ -39,17 +39,18 @@ async function list(req, res, isJob) {
   const match = isJob ? {} : { role };
   if (q) {
     const term = new RegExp(q.replace(/[.*+?^$()|[\]\\]/g, "\\$&"), "i");
-    const keys = isJob ? ["title", "company"] : ["email", "fullName", "recruiter.company"];
+    const keys = isJob ? ["title", "company"] : ["email", "fullName", "recruiter.company", "college"];
     match.$or = keys.map(key => ({ [key]: term }));
   }
   if (isJob && filter === "hidden") match.hidden = true;
   if (!isJob && filter === "blocked") match.blocked = true;
   if (!isJob && filter === "pending") {
-    match.$and = [{ $or: [{ isVerified: { $ne: true } }, { companyVerified: { $ne: true } }] }];
+    if (role === "tpo") match.isVerified = { $ne: true };
+    else match.$and = [{ $or: [{ isVerified: { $ne: true } }, { companyVerified: { $ne: true } }] }];
   }
   const rows = model.find(match).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * 15).limit(15);
   if (isJob) rows.populate("recruiter", "fullName email blocked");
-  else rows.select("fullName email role blocked isVerified companyVerified createdAt updatedAt" +
+  else rows.select("fullName email role college blocked isVerified companyVerified createdAt updatedAt" +
     (role === "recruiter" ? " +recruiter" : ""));
   const [items, total] = await Promise.all([rows.lean(), model.countDocuments(match)]);
   res.json({ items, total });
@@ -67,7 +68,7 @@ export async function updateUser(req, res) {
   const result = action.safeParse(req.body);
   if (!id.safeParse(req.params.id).success || !result.success) return invalid(res);
   const { field, value, updatedAt } = result.data;
-  const match = { _id: req.params.id, updatedAt, role: field === "blocked" ? { $in: ["student", "recruiter"] } : "recruiter" };
+  const match = { _id: req.params.id, updatedAt, role: field === "blocked" ? { $in: ["student", "recruiter", "tpo"] } : field === "isVerified" ? { $in: ["recruiter", "tpo"] } : "recruiter" };
   if (value && field === "companyVerified") {
     match["recruiter.company"] = { $type: "string", $ne: "" };
     match["recruiter.website"] = { $type: "string", $ne: "" };

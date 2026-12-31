@@ -24,10 +24,11 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["student", "recruiter", "admin"],
+      enum: ["student", "recruiter", "admin", "tpo"],
       default: "student",
     },
 
+    college: { type: String, trim: true, maxlength: 160 },
     blocked: { type: Boolean, default: false },
     sessionVersion: { type: Number, default: 0 },
     companyVerified: { type: Boolean, default: false },

@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 12 - Company preparation** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 13 - Placement office** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -20,6 +20,21 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Placement office
+
+1. Register as **Training and Placement Officer** with your college name. Sign in at /login to open /tpo. In **Admin > College officers**, independently verify the officer and institution before approving access. A college name alone does not prove affiliation. Each approved officer has a separate roster, even if two accounts enter the same college name.
+2. Under **Students**, add departments and students manually or download the CSV template. CSV and XLSX imports accept the first sheet, at most 500 students per upload, 2 MB per file and 3,000 students per office. Use these columns in order:
+
+```csv
+name,email,branch,cgpa,backlogs
+Demo Student,student@example.org,CSE,8.2,0
+```
+
+3. Use a CGPA from 0 to 10 and a whole backlog count from 0 to 100. Email matches update that roster row. Changes require re-verification. Imports do not create accounts. Students sign in separately with the roster email and request verification under **Campus drives**. Check identity with the college before clicking **Verify**.
+4. Under **Drives**, select branches and set a future deadline, minimum CGPA and maximum backlogs. Verified students can read the latest 50 announcements and register for eligible drives before the deadline. Campus registrations are independent of recruiter job applications.
+5. Select a drive in the student directory to filter eligible, registered or placed students. Record confirmed results using **Mark placed** or **Undo placement**. The overview counts distinct placed students across drives. PDF and Excel exports contain only the filtered rows. Protect exported student information.
+6. GET and POST /api/campus/office require an approved TPO. GET and POST /api/campus are student-only. Revoking officer approval suspends access for the office and its students. Refresh to see changes from another account.
 
 ## Company preparation
 
@@ -315,5 +330,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 10 | Placement readiness dashboard | Complete |
 | 11 | Coding playground, daily challenges, AI hints and readiness | JavaScript local, other languages require Judge0 |
 | 12 | Company preparation and saved practice progress | Complete |
+| 13 | Placement office, student verification, campus drives and reports | Complete |
 | Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

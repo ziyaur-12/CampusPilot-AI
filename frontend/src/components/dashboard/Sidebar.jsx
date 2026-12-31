@@ -28,6 +28,7 @@ const menus = [
   { name: "Coding playground", path: "/dashboard/coding", icon: Code2 },
   { name: "Mock interviews", path: "/dashboard/interviews", icon: Mic },
   { name: "AI Learning", path: "/dashboard/learning", icon: GraduationCap },
+  { name: "Campus drives", path: "/dashboard/campus", icon: GraduationCap },
   { name: "Find jobs", path: "/dashboard/jobs", icon: Briefcase },
   { name: "My applications", path: "/dashboard/applications", icon: ClipboardList },
   {
@@ -65,7 +66,7 @@ function Sidebar() {
   };
 
   return (
-    <aside className="flex w-full flex-wrap items-center lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:items-stretch lg:overflow-y-auto bg-slate-900 text-white shadow-lg">
+    <aside className="flex w-full flex-wrap items-center lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:flex-nowrap lg:items-stretch lg:overflow-y-auto bg-slate-900 text-white shadow-lg">
 
       {/* Logo */}
 

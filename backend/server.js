@@ -1,3 +1,4 @@
+import campusRoutes from "./routes/campusRoutes.js";
 import codingRoutes from "./routes/codingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
@@ -32,9 +33,11 @@ app.use(
 );
 app.use("/api/student/profile", express.json({ limit: "192kb" }));
 app.use("/api/resume-builder", express.json({ limit: "512kb" }));
+app.use("/api/campus", express.json({ limit: "512kb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use("/api/campus", campusRoutes);
 
 // Routes
 app.use("/api/coding", codingRoutes);

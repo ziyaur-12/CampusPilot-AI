@@ -1,3 +1,4 @@
+import { Campus, Officer } from "../pages/dashboard/Placement";
 import Companies from "../pages/dashboard/Companies";
 import { lazy, Suspense } from "react";
 const Coding = lazy(() => import("../pages/dashboard/Coding"));
@@ -29,7 +30,7 @@ function RequireAccount({ role }) {
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
   if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) return <Navigate to="/account" replace />;
-  return role && role !== 'admin' ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
+  return ["student", "recruiter"].includes(role) ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
 }
 
 function AppRoutes() {
@@ -48,6 +49,7 @@ function AppRoutes() {
       <Route element={<RequireAccount />}>
         <Route path="/account" element={<AccountHome />} />
       </Route>
+      <Route element={<RequireAccount role="tpo" />}><Route path="/tpo" element={<Officer />} /></Route>
       <Route element={<RequireAccount role="admin" />}><Route path="/admin" element={<Admin />} /></Route>
       <Route element={<RequireAccount role="recruiter" />}>
         <Route path="/recruiter" element={<RecruiterDashboard />} />
@@ -55,6 +57,7 @@ function AppRoutes() {
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/campus" element={<Campus />} />
         <Route path="/dashboard/companies" element={<Companies />} />
         <Route path="/dashboard/coding" element={<Suspense fallback={<p>Loading editor...</p>}><Coding /></Suspense>} />
         <Route path="/dashboard/interviews" element={<Interviews />} />

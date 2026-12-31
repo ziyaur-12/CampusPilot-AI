@@ -38,6 +38,7 @@ export default function RegisterForm() {
 
       const res = await registerUser({
         role: formData.role,
+        college: formData.role === "tpo" ? formData.college : undefined,
         fullName: formData.fullName,
         email: formData.email,
         password: formData.password,
@@ -64,10 +65,16 @@ export default function RegisterForm() {
         <select name="role" value={formData.role} onChange={handleChange}
           className="mt-2 w-full rounded-xl border bg-white p-3 font-normal">
           <option value="student">Student</option>
+          <option value="tpo">Training and Placement Officer</option>
           <option value="recruiter">Recruiter</option>
         </select>
       </label>
 
+      {formData.role === "tpo" && <label className="block font-semibold">College name
+        <input className="mt-2 w-full rounded-xl border p-3" required name="college" maxLength={160}
+          value={formData.college || ""} onChange={handleChange} />
+        <span className="text-sm font-normal">Admin approval is required before managing students.</span>
+      </label>}
       <div>
         <label className="block mb-2 font-semibold">
           Full Name

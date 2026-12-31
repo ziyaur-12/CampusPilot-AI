@@ -1,3 +1,5 @@
+import Interview from "./models/Interview.js";
+import Learning from "./models/Learning.js";
 import coding from "./routes/codingRoutes.js";
 import { readiness } from "./utils/readiness.js";
 import test from "node:test";
@@ -148,6 +150,22 @@ test("account profiles and dashboards with local MongoDB", {
     assert.equal((await catalog(two)).history.length, 0);
     assert.equal((await dashboard(one)).readiness.score, 62);
     assert.equal((await dashboard(two)).readiness.score, null);
+  });
+  await t.test("company tracks count only saved student work, including zero scores", async () => {
+    const tracks = async user => (await request(user, "/companies")).json();
+    assert.equal((await request(recruiter, "/companies")).status, 403);
+    const [first] = await tracks(one);
+    assert.equal(first.code.solved, true);
+    await Learning.create({ student: one._id, plans: [{ company: "tcs", goal: "Developer" }],
+      attempts: first.quizzes.map(q => ({ topic: q.topic, score: 0, at: new Date() })) });
+    await Interview.create(["HR", "Technical"].map(type => ({
+      student: one._id, company: " TCS ", type, role: "Developer", score: 70, completedAt: new Date(),
+    })));
+    const [tcs, infosys] = await tracks(one);
+    assert.equal(tcs.done, 6);
+    assert.equal(tcs.quizzes[0].score, 0);
+    assert.equal(infosys.done, 0);
+    assert.equal((await tracks(two))[0].done, 0);
   });
   await request(one, "/profile", { ...data, projects: [] });
   assert.deepEqual((await dashboard(one)).progress.missing, ["Project or experience"]);

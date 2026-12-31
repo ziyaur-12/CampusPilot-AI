@@ -96,7 +96,7 @@ export function Roadmap({ plan, run }) {
   </div>;
 }
 
-function Plans({ plans, profile, run }) {
+function Plans({ plans, profile, run, company }) {
   const [selected, setSelected] = useState("");
   const current = plans.find(row => row._id === selected) || plans[0];
   async function generate(event) {
@@ -118,7 +118,7 @@ function Plans({ plans, profile, run }) {
         <textarea name="skills" rows={4} defaultValue={profile.skills.join(", ")} className={field} placeholder="JavaScript, CSS, Git" />
       </label>
       <label className="block">Target company (optional)
-        <input className={field} name="company" maxLength={120} />
+        <input className={field} name="company" defaultValue={company} maxLength={120} />
       </label>
       <label className="block">Study period
         <select className={field} name="weeks" defaultValue="4">
@@ -146,7 +146,7 @@ function Plans({ plans, profile, run }) {
   </div>;
 }
 
-export function Quiz({ quiz, run }) {
+export function Quiz({ quiz, run, topic }) {
   const missed = quiz?.answers ? quiz.questions.flatMap((item, i) =>
     quiz.answers[i] === item.correct ? [] : [i + 1]) : [];
   async function generate(event) {
@@ -164,7 +164,7 @@ export function Quiz({ quiz, run }) {
   return <div className="space-y-5">
     <form className={panel + " grid items-end gap-3 sm:grid-cols-[2fr_1fr_auto]"} onSubmit={generate}>
       <label className="text-sm font-semibold">Practice topic
-        <input className={field} name="topic" required maxLength={120} defaultValue={quiz?.topic} placeholder="Arrays and strings" />
+        <input className={field} name="topic" required maxLength={120} defaultValue={topic || quiz?.topic} placeholder="Arrays and strings" />
       </label>
       <label className="text-sm font-semibold">Difficulty
         <select className={field} name="difficulty" defaultValue={quiz?.difficulty}>
@@ -248,9 +248,9 @@ export default function Learning() {
         </button>)}
       </nav>
       {data ? <fieldset disabled={!!busy} className="min-w-0">
-        <div hidden={tab !== "plan"}><Plans plans={data.plans} profile={data.profile} run={run} /></div>
+        <div hidden={tab !== "plan"}><Plans company={params.get("company")?.slice(0,120)} plans={data.plans} profile={data.profile} run={run} /></div>
         <div hidden={tab !== "mentor"}><Mentor chat={data.chat} active={tab === "mentor"} run={run} /></div>
-        <div hidden={tab !== "quiz"}><Quiz quiz={data.quiz} run={run} /></div>
+        <div hidden={tab !== "quiz"}><Quiz topic={params.get("topic")?.slice(0,120)} quiz={data.quiz} run={run} /></div>
       </fieldset> : !error && <p role="status">Loading saved learning...</p>}
       {(busy || error) && <div role="status" className="sticky bottom-4 rounded-xl bg-slate-900 p-4 text-white shadow-lg">
         {busy || error}

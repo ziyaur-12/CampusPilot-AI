@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
@@ -6,10 +7,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 test("learning views", async t => {
   const vite = await createServer({
+    cacheDir: "node_modules/.vite-learning-tests",
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("company preparation links and completed scores", async () => {
+    const { Track } = await vite.ssrLoadModule("/src/pages/dashboard/Companies.jsx");
+    const track = { name: "TCS", done: 1, quizzes: [{ topic: "TCS practice - SQL", subject: "SQL", score: 0 }],
+      mocks: [{ type: "HR", score: null }], code: { problem: "sum", title: "Array sum" } };
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Track, { track })));
+    for (const part of ["tab=quiz", "topic=TCS+practice+-+SQL", "coding?problem=sum", "company=TCS", "type=HR", "0/5"]) {
+      assert.ok(html.includes(part), part);
+    }
+  });
   await t.test("interviewer voice matches the selected accent and falls back to English", async () => {
     const { chooseVoice } = await vite.ssrLoadModule("/src/components/dashboard/InterviewVoice.jsx");
     const voices = [{ lang: "fr-FR" }, { lang: "en_US" }, { lang: "en-IN" }];

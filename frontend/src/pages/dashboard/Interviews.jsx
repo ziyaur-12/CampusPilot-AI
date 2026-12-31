@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import InterviewVoice from "../../components/dashboard/InterviewVoice";
@@ -14,7 +15,8 @@ const starters = [
 ];
 
 function Setup({ run, resumes }) {
-  const [type, setType] = useState("Technical");
+  const [params] = useSearchParams();
+  const [type, setType] = useState(params.get("type") === "HR" ? "HR" : "Technical");
   const [resumeId, setResumeId] = useState("");
   function start(event) {
     event.preventDefault();
@@ -45,7 +47,7 @@ function Setup({ run, resumes }) {
     </button>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Target role<input className={input} name="role" required maxLength={120} placeholder="Backend developer" /></label>
-      <label>Company (optional)<input className={input} name="company" maxLength={120} /></label>
+      <label>Company (optional)<input className={input} name="company" defaultValue={params.get("company")?.slice(0,120)} maxLength={120} /></label>
       <label>Interview type<select className={input} value={type} onChange={e => setType(e.target.value)}>
         <option>English Coach</option><option>Technical</option><option>HR</option><option>Resume</option>
       </select></label>

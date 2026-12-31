@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 11 - Coding playground** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 12 - Company preparation** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -20,6 +20,14 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Company preparation
+
+Open [Company prep](http://localhost:5173/dashboard/companies) as a student. Search TCS, Infosys, Wipro, Google, Amazon or Microsoft. The practice tracks and one-minute speaking prompts are CampusPilot exercises. Use each official careers link (checked 31 December 2026) to verify hiring details for the specific opening.
+
+- Select a task to prefill the company, quiz topic, coding problem or mock type. Choose your target role and generate or submit the activity. Return to Company prep to see updated progress.
+- GET /api/student/companies derives six milestones from the signed-in student's saved work. A retained company roadmap, two graded quizzes with the suggested topics, a perfect submission for the assigned problem, and completed technical and HR mocks count. Quiz and interview scores of zero count as attempts. Progress measures participation, not hiring eligibility.
+- The latest matching results are shown across roles. Quiz history is limited to 200 recent submissions, so older milestones may drop off. AI generation requires Groq. Coding practice works with local JavaScript while the Docker setup is deferred.
 
 ## Coding playground
 
@@ -306,4 +314,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 9.5 | LaTeX resume builder and version history | Complete |
 | 10 | Placement readiness dashboard | Complete |
 | 11 | Coding playground, daily challenges, AI hints and readiness | JavaScript local, other languages require Judge0 |
+| 12 | Company preparation and saved practice progress | Complete |
+| Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

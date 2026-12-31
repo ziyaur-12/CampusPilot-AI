@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor/esm/vs/editor/editor.api";
@@ -47,6 +48,8 @@ function Activity({ history, today, problems }) {
 }
 
 export default function Coding() {
+  const [params] = useSearchParams();
+  const target = params.get("problem");
   const [data, setData] = useState(null);
   const [id, setId] = useState("");
   const [language, setLanguage] = useState("javascript");
@@ -62,10 +65,10 @@ export default function Coding() {
   useEffect(() => {
     const controller = new AbortController();
     api.get("/coding", { signal: controller.signal }).then(({data}) => {
-      if (!controller.signal.aborted) { setData(data); setId(data.daily); }
+      if (!controller.signal.aborted) { setData(data); setId(data.problems.some(p => p.id === target) ? target : data.daily); }
     }).catch(() => { if (!controller.signal.aborted) setError("Could not load coding challenges."); });
     return () => controller.abort();
-  }, [load]);
+  }, [load, target]);
 
   function clear() { setResult(null); setAdvice(""); setError(""); }
   async function request(action) {

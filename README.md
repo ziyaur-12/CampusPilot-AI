@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 13 - Placement office** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 14 - [Virtual job simulations](#virtual-job-simulations)** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -20,6 +20,17 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Virtual job simulations
+
+1. Open [Job simulations](http://localhost:5173/dashboard/simulations) as a student. Choose Campus events explorer, Library reservation API or Placement funnel analysis. Each contains five self-paced tasks. Day labels are suggested milestones.
+2. Write 40 to 1,800 characters of evidence per task. Include a decision, file path or test result. Save drafts before navigating away. Use a GitHub repository URL in the form https://github.com/owner/repository. Only URL format is checked. The server does not fetch the repository, verify ownership or run its contents.
+3. **Submit project** locks your work and issues a CampusPilot simulation completion record. For recruiter assignments this also shares your name, evidence and repository link with that assignment owner. Do not submit private credentials, sensitive data or client work.
+4. **Get AI performance report** sends the brief, tasks and written evidence to Groq. Each task receives a strength, improvement and score out of ten. The server normalizes the average to 100. An unavailable AI service does not prevent downloading the certificate. Retry feedback from the completed project.
+5. **Download PDF certificate** includes a QR code and a link to /verify/:code on the current frontend origin. Anyone with the link can see the holder, project, role, UTC completion date and verification ID. The certificate attests to submission only, not employment, passing a skill test or an employer endorsement. For phone verification, deploy the frontend and API at reachable addresses with SPA routing and download the PDF again there.
+6. Recruiters open [Simulations](http://localhost:5173/recruiter/simulations) to publish a project with 2 to 7 daily tasks, review their own final submissions, pause new work or republish. Pausing hides unfinished assignments until republished. Completed reports remain accessible.
+
+The API uses /api/simulations for student catalog and history, PUT /:key for drafts and final submission, POST /:key/review for grading, GET/POST /manage and PATCH /manage/:id for recruiters, and public GET /verify/:code for verification.
 
 ## Placement office
 
@@ -331,5 +342,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 11 | Coding playground, daily challenges, AI hints and readiness | JavaScript local, other languages require Judge0 |
 | 12 | Company preparation and saved practice progress | Complete |
 | 13 | Placement office, student verification, campus drives and reports | Complete |
+| 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates | Complete |
 | Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

@@ -44,9 +44,8 @@ const handleSubmit = async (e) => {
       // Save user in Context
       setUser(res.data.user);
 
-      alert("Login Successful 🎉");
-
-      navigate(res.data.user.role === "student" ? "/dashboard" : "/account", { replace: true });
+      const home = res.data.user.role === "student" ? "/dashboard" : "/account";
+      navigate(state?.assignments ? "/recruiter/simulations" : home, { replace: true });
     }
 
   } catch (error) {
@@ -65,6 +64,9 @@ const handleSubmit = async (e) => {
       onSubmit={handleSubmit}
       className="space-y-6"
     >
+      {state?.assignments && <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
+        Sign in with your recruiter account to open assignments.
+      </p>}
       {errorMessage && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>}
       {/* Email */}
       <div>
@@ -117,7 +119,7 @@ const handleSubmit = async (e) => {
       <p className="text-center text-slate-600">
         Don't have an account?{" "}
         <Link
-          to="/register"
+          to="/register" state={{ assignments: state?.assignments }}
           className="font-semibold text-blue-600 hover:underline"
         >
           Register

@@ -45,7 +45,12 @@ async function start(name, port, args) {
     const deadline = Date.now() + 45000;
     while (children.has(child) && Date.now() < deadline) {
       await delay(250);
-      if (await running(name, url)) return;
+      try {
+        if (await running(name, url)) return;
+      } catch (err) {
+        // Node watch can restart the server while the readiness request is in flight.
+        if (!["ECONNRESET", "UND_ERR_SOCKET"].includes(err.cause?.code)) throw err;
+      }
     }
     throw new Error("Backend did not start. Check MongoDB and backend/.env, then rerun npm run dev.");
   }

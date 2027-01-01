@@ -117,6 +117,7 @@ export default function RecruiterDashboard({ editing = false, managing = false }
         <Link to="/recruiter" className="mr-auto text-xl font-bold tracking-tight text-violet-700">CampusPilot AI</Link>
         <div className="order-last flex flex-wrap w-full gap-2 sm:order-none sm:w-auto">
           <NavLink to="/recruiter" end className={tab}>Overview</NavLink>
+          <NavLink to="/recruiter/simulations" className={tab}>Assignments</NavLink>
           <NavLink to="/recruiter/jobs" className={tab}>Jobs</NavLink>
           <NavLink to="/recruiter/profile" className={tab}>Recruiter profile</NavLink>
         </div>

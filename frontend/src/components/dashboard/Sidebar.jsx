@@ -24,6 +24,7 @@ const menus = [
     icon: LayoutDashboard,
   },
   { name: "Placement readiness", path: "/dashboard/readiness", icon: Target },
+  { name: "Job simulations", path: "/dashboard/simulations", icon: Briefcase },
   { name: "Company prep", path: "/dashboard/companies", icon: Building2 },
   { name: "Coding playground", path: "/dashboard/coding", icon: Code2 },
   { name: "Mock interviews", path: "/dashboard/interviews", icon: Mic },

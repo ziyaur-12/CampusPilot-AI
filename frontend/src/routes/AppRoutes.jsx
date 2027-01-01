@@ -1,3 +1,4 @@
+import { Simulations, VerifyCertificate, Assignments } from "../pages/dashboard/Simulations";
 import { Campus, Officer } from "../pages/dashboard/Placement";
 import Companies from "../pages/dashboard/Companies";
 import { lazy, Suspense } from "react";
@@ -10,7 +11,7 @@ import { useAuth } from "../hooks/useAuth";
 import RecruiterDashboard from "../pages/dashboard/RecruiterDashboard";
 import AccountHome from "../pages/dashboard/AccountHome";
 import DashboardLayout from "../layouts/DashboardLayout";
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, Link, useLocation } from "react-router-dom";
 
 import LandingPage from "../pages/public/LandingPage";
 import AboutPage from "../pages/public/AboutPage";
@@ -27,10 +28,31 @@ import ResumeBuilder from "../pages/dashboard/ResumeBuilder";
 
 function RequireAccount({ role }) {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
+  const assignments = pathname.replace(/\/$/, "") === "/recruiter/simulations";
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" state={{ assignments }} replace />;
+  if (assignments && user.role !== "recruiter") return <AssignmentAccess role={user.role} />;
   if (role && user.role !== role) return <Navigate to="/account" replace />;
   return ["student", "recruiter"].includes(role) ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
+}
+
+export function AssignmentAccess({ role }) {
+  const student = role === "student";
+  return <main className="grid min-h-screen place-items-center bg-slate-100 px-5">
+    <section className="max-w-lg space-y-5 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+      <p className="font-semibold text-violet-700">CampusPilot AI &middot; Assignments</p>
+      <h1 className="text-2xl font-bold text-slate-900">Recruiter account required</h1>
+      <p className="text-slate-700">You are signed in as {role}. Only recruiters can publish assignments and review submissions.</p>
+      <div className="flex flex-wrap gap-3">
+        <Link className="rounded-lg bg-violet-700 px-4 py-3 text-sm font-semibold text-white"
+          to={student ? "/dashboard/simulations" : "/account"}>{student ? "View student simulations" : "My dashboard"}</Link>
+        <Link className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold"
+          to="/login" state={{ assignments: true }}>Sign in as recruiter</Link>
+      </div>
+      <p className="text-sm text-slate-600">Signing in with another account changes your session in this browser. Save your work first.</p>
+    </section>
+  </main>;
 }
 
 function AppRoutes() {
@@ -38,6 +60,7 @@ function AppRoutes() {
     <Routes>
 
       {/* Public */}
+      <Route path="/verify/:code" element={<VerifyCertificate />} />
       <Route path="/" element={<LandingPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
@@ -52,11 +75,13 @@ function AppRoutes() {
       <Route element={<RequireAccount role="tpo" />}><Route path="/tpo" element={<Officer />} /></Route>
       <Route element={<RequireAccount role="admin" />}><Route path="/admin" element={<Admin />} /></Route>
       <Route element={<RequireAccount role="recruiter" />}>
+        <Route path="/recruiter/simulations" element={<Assignments />} />
         <Route path="/recruiter" element={<RecruiterDashboard />} />
         <Route path="/recruiter/jobs" element={<RecruiterDashboard managing />} />
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/simulations" element={<Simulations />} />
         <Route path="/dashboard/campus" element={<Campus />} />
         <Route path="/dashboard/companies" element={<Companies />} />
         <Route path="/dashboard/coding" element={<Suspense fallback={<p>Loading editor...</p>}><Coding /></Suspense>} />

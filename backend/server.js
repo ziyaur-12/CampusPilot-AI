@@ -1,3 +1,4 @@
+import simulations from "./routes/simulationRoutes.js";
 import campusRoutes from "./routes/campusRoutes.js";
 import codingRoutes from "./routes/codingRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -38,6 +39,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/api/campus", campusRoutes);
+app.use("/api/simulations", simulations);
 
 // Routes
 app.use("/api/coding", codingRoutes);

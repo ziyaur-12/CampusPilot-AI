@@ -1,3 +1,4 @@
+import simulations from "./routes/simulationRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
 import Resume from "./models/Resume.js";
 import test from "node:test";
@@ -23,6 +24,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
   });
   const app = express();
   app.use(express.json(), cookieParser());
+  app.use("/learning/simulations", simulations);
   app.use("/learning/interviews", interviews);
   app.use("/learning", learning);
   app.use("/student", studentRoutes);
@@ -46,6 +48,47 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal(response.status, 200);
     return response.json();
   }
+
+  await t.test("simulation drafts, access, submission, retry and public certificate", async () => {
+    const path = "/simulations";
+    const manage = path + "/manage";
+    const form = { title: "Demo", role: "Designer", brief: "Design a menu", tasks: ["Sketch", "Test"] };
+    assert.equal((await call(one, manage, form)).status, 403);
+    assert.equal((await call(recruiter, manage, form)).status, 201);
+    const key = (await json(recruiter, manage)).items[0]._id;
+    const target = path + "/" + key;
+    const other = await User.create({ fullName: "Other", role: "recruiter", email: "other@example.org", password: "fixture" });
+    assert.equal((await call(other, manage + "/" + key, { published: false }, "PATCH")).status, 404);
+    const body = { revision: -1, submit: false, repository: "", evidence: ["Draft", ""] };
+    const draft = await json(one, target, body, "PUT");
+    assert.equal(draft.certificate, undefined);
+    assert.equal((await json(two,path)).work.length, 0);
+    assert.equal((await json(recruiter,manage)).work.length, 0);
+    assert.equal((await call(one,target,body,"PUT")).status,409);
+    body.revision = draft.__v;
+    body.submit = true;
+    assert.equal((await call(one,target,body,"PUT")).status,400);
+    body.evidence = form.tasks.map(task => task + " included a mobile menu and keyboard navigation test.");
+    body.repository = "https://github.com.evil.example/user/repo";
+    assert.equal((await call(one,target,body,"PUT")).status,400);
+    body.repository = "https://github.com/example/demo";
+    const saved = await json(one,target,body,"PUT");
+    assert.equal((await json(recruiter,manage)).work.length,1);
+    assert.equal((await json(other,manage)).work.length,0);
+    assert.equal((await call(two,target+"/review",{})).status,404);
+    assert.equal((await call(one,target,{...body, revision:saved.__v},"PUT")).status,409);
+    reply = "{}";
+    assert.equal((await call(one,target+"/review",{})).status,502);
+    reply = JSON.stringify({feedback: [6,9].map(points => ({points, strength:"Clear", improvement:"Test again"}))});
+    assert.equal((await json(one,target+"/review",{})).score,75);
+    assert.equal(prompt.repository, undefined);
+    assert.equal((await call(recruiter,manage+"/"+key,{published:false},"PATCH")).status,204);
+    assert.equal((await json(one,path)).items.length,3);
+    const verify = "http://127.0.0.1:" + server.address().port + "/learning/simulations/verify/";
+    const record = await (await local(verify+saved.certificate)).json();
+    assert.deepEqual(Object.keys(record).sort(),["certificate","completedAt","holder","role","title"]);
+    assert.equal((await local(verify+randomUUID())).status,404);
+  });
 
   await t.test("English Coach requires five rewrites and persists the report", async () => {
     const questions = Array.from({ length: 5 }, (_, i) => "Prompt " + i);

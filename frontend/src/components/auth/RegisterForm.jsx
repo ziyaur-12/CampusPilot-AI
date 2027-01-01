@@ -1,13 +1,14 @@
 import PasswordField from "./PasswordField";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { registerUser } from "../../services/authService";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const [formData, setFormData] = useState({
-    role: "student",
+    role: state?.assignments ? "recruiter" : "student",
     fullName: "",
     email: "",
     password: "",
@@ -46,7 +47,7 @@ export default function RegisterForm() {
 
       alert(res.data.message);
 
-      navigate("/login", { state: { registeredEmail: res.data.user.email } });
+      navigate("/login", { state: { assignments: state?.assignments, registeredEmail: res.data.user.email } });
 
     } catch (error) {
       setErrorMessage(error.response?.data?.message ||

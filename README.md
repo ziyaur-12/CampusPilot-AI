@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 14 - [Virtual job simulations](#virtual-job-simulations)** · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 16 - [Portfolio builder](#portfolio-builder)** | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -20,6 +20,18 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Portfolio builder
+
+Open [Portfolio builder](http://localhost:5173/dashboard/portfolio) as a student. The first preview imports your profile, including your photo and social links. Your phone number and login email stay out of the import. You can remove any entries and optionally enter a separate public email.
+
+1. Choose Studio, Midnight, Editorial, Terminal or Canvas. Adjust the accent color and review contrast. Set a 3-40 character URL name using letters, numbers and internal hyphens.
+2. Edit projects, skills, experience, education and certifications. **Draft bio with Groq** sends the target role, skills, project titles/descriptions and experience for a suggested bio. Review it before selecting **Use bio**.
+3. **Save draft** stores a private version. **Publish portfolio** or **Update public page** copies the current preview to /portfolio/:slug. Changing the published slug replaces the old link. **Unpublish** removes public access while retaining the saved draft and reserving the current URL name. Blocked accounts are hidden.
+4. Optional resume downloads generate a new PDF from portfolio details only. The QR code uses the frontend origin. Deploy the frontend and API with SPA routing for other devices to open links. Localhost links are local to the computer.
+5. Visitor estimates count random browser IDs stored per slug, including your own public visits. Clearing browser storage can increase the count. No IP address or account identifier is needed for counting. The preview does not count.
+
+Student API: GET/PUT /api/portfolio and POST /api/portfolio/bio. Public endpoints: GET /api/portfolio/public/:slug and POST /api/portfolio/public/:slug/visit.
 
 ## Virtual job simulations
 
@@ -343,5 +355,7 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 12 | Company preparation and saved practice progress | Complete |
 | 13 | Placement office, student verification, campus drives and reports | Complete |
 | 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates | Complete |
+| 15 | GitHub profile analysis | Deferred |
+| 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates | Complete |
 | Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

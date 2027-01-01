@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 test("admin views", async t => {
   const vite = await createServer({
+    cacheDir: "node_modules/.vite-admin-tests",
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });

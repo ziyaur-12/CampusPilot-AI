@@ -1,3 +1,4 @@
+import portfolios from "./routes/portfolioRoutes.js";
 import simulations from "./routes/simulationRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
 import Resume from "./models/Resume.js";
@@ -24,6 +25,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
   });
   const app = express();
   app.use(express.json(), cookieParser());
+  app.use("/learning/portfolio", portfolios);
   app.use("/learning/simulations", simulations);
   app.use("/learning/interviews", interviews);
   app.use("/learning", learning);
@@ -48,6 +50,44 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal(response.status, 200);
     return response.json();
   }
+
+  await t.test("private portfolio draft, selective bio generation, public snapshot and unpublish", async () => {
+    const path = "/portfolio";
+    const url = "http://127.0.0.1:" + server.address().port + "/learning/portfolio/public/demo-name";
+    const draft = { name: "Private Draft", role: "Designer", slug: "demo-name", template: "Studio",
+      accent: "#334455", bio: "Design enthusiast", email: "", github: "", linkedin: "", skills: ["CSS"],
+      projects: [], education: [], certifications: [], experience: [], avatar: "", resume: false };
+    const put = (revision,action,fields=draft) => call(one,path,{revision,action,draft:fields},"PUT");
+    assert.equal((await call(recruiter,path)).status,403);
+    assert.equal((await put(-1,"publish",{...draft,github:"javascript:alert(1)"})).status,400);
+    assert.equal((await put(-1,"publish",{...draft,slug:"../bad"})).status,400);
+    const saved = await (await put(-1,"save")).json();
+    assert.equal((await local(url)).status,404);
+    assert.equal((await json(two,path)).draft,undefined);
+    reply = "I work with CSS.";
+    const bio = await call(one,path+"/bio", draft);
+    assert.equal(bio.status,200);
+    assert.equal(prompt.email,undefined);
+    assert.equal(prompt.name,undefined);
+    assert.equal(prompt.avatar,undefined);
+    const live = await (await put(saved.revision,"publish")).json();
+    assert.equal(live.published,draft.slug);
+    assert.equal((await put(saved.revision,"publish")).status,409);
+    assert.equal((await call(two,path,{revision:-1,action:"publish",draft},"PUT")).status,409);
+    const changed = await (await put(live.revision,"save",{...draft,name:"Not public"})).json();
+    assert.deepEqual(await (await local(url)).json(),draft);
+    const visitor = randomUUID();
+    for (let i=0;i<2;i++) assert.equal((await local(url+"/visit",{
+      method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({visitor}),
+    })).status,204);
+    assert.equal((await json(one,path)).visitors,1);
+    await User.updateOne({_id:one._id},{blocked:true});
+    assert.equal((await local(url)).status,404);
+    await User.updateOne({_id:one._id},{blocked:false});
+    assert.equal((await put(changed.revision,"unpublish")).status,200);
+    assert.equal((await local(url)).status,404);
+    assert.equal((await json(one,path)).draft.name,"Not public");
+  });
 
   await t.test("simulation drafts, access, submission, retry and public certificate", async () => {
     const path = "/simulations";

@@ -1,3 +1,4 @@
+import portfolio from "./routes/portfolioRoutes.js";
 import simulations from "./routes/simulationRoutes.js";
 import campusRoutes from "./routes/campusRoutes.js";
 import codingRoutes from "./routes/codingRoutes.js";
@@ -32,6 +33,7 @@ app.use(
     credentials: true,
   })
 );
+app.use("/api/portfolio", express.json({ limit: "256kb" }));
 app.use("/api/student/profile", express.json({ limit: "192kb" }));
 app.use("/api/resume-builder", express.json({ limit: "512kb" }));
 app.use("/api/campus", express.json({ limit: "512kb" }));
@@ -39,6 +41,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/api/campus", campusRoutes);
+app.use("/api/portfolio", portfolio);
 app.use("/api/simulations", simulations);
 
 // Routes

@@ -7,6 +7,7 @@ import { MemoryRouter } from "react-router-dom";
 
 test("recruiter overview and edit form render empty and saved profiles", async t => {
   const vite = await createServer({
+    cacheDir: "node_modules/.vite-recruiter-tests",
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
     appType: "custom",

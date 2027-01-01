@@ -12,6 +12,20 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("portfolio templates only render selected profile fields", async () => {
+    const { default: PortfolioView, themes, fromProfile, publicResume } = await vite.ssrLoadModule("/src/components/dashboard/PortfolioView.jsx");
+    const imported = fromProfile({ fullName: "Student", phone: "555-0100", email: "private@example.org",
+      projects: [{ title: "Library", description: "Books", link: "https://example.org" }] });
+    assert.equal(imported.email, undefined);
+    assert.equal(imported.phone, undefined);
+    for (const template of Object.keys(themes)) {
+      const data = { ...imported, template, certifications: [], email: "", resume: false };
+      const html = renderToStaticMarkup(createElement(PortfolioView, { data }));
+      assert.match(html, /Library/);
+      assert.doesNotMatch(html, /555-0100|private@example.org|Download resume/);
+      assert.equal(publicResume(data).projects[0].github, "https://example.org");
+    }
+  });
   await t.test("company preparation links and completed scores", async () => {
     const { Track } = await vite.ssrLoadModule("/src/pages/dashboard/Companies.jsx");
     const track = { name: "TCS", done: 1, quizzes: [{ topic: "TCS practice - SQL", subject: "SQL", score: 0 }],

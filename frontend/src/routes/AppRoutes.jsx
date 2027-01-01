@@ -1,3 +1,4 @@
+import { PortfolioEditor, PublicPortfolio } from "../pages/dashboard/Portfolio";
 import { Simulations, VerifyCertificate, Assignments } from "../pages/dashboard/Simulations";
 import { Campus, Officer } from "../pages/dashboard/Placement";
 import Companies from "../pages/dashboard/Companies";
@@ -60,6 +61,7 @@ function AppRoutes() {
     <Routes>
 
       {/* Public */}
+      <Route path="/portfolio/:slug" element={<PublicPortfolio />} />
       <Route path="/verify/:code" element={<VerifyCertificate />} />
       <Route path="/" element={<LandingPage />} />
       <Route path="/about" element={<AboutPage />} />
@@ -81,6 +83,7 @@ function AppRoutes() {
         <Route path="/recruiter/profile" element={<RecruiterDashboard editing />} />
       </Route>
       <Route element={<RequireAccount role="student" />}>
+        <Route path="/dashboard/portfolio" element={<PortfolioEditor />} />
         <Route path="/dashboard/simulations" element={<Simulations />} />
         <Route path="/dashboard/campus" element={<Campus />} />
         <Route path="/dashboard/companies" element={<Companies />} />

@@ -79,7 +79,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal((await call(one,target,{...body, revision:saved.__v},"PUT")).status,409);
     reply = "{}";
     assert.equal((await call(one,target+"/review",{})).status,502);
-    reply = JSON.stringify({feedback: [6,9].map(points => ({points, strength:"Clear", improvement:"Test again"}))});
+    reply = ["{}", JSON.stringify({feedback: [6,9].map(points => ({points, strength:"Clear", improvement:"Test again"}))})];
     assert.equal((await json(one,target+"/review",{})).score,75);
     assert.equal(prompt.repository, undefined);
     assert.equal((await call(recruiter,manage+"/"+key,{published:false},"PATCH")).status,204);

@@ -186,7 +186,7 @@ export function Assignments() {
       {data.items.map(item => {
         const work = data.work.filter(w => w.key === item._id);
         return <section className={stack} key={item._id}>
-          <h2 className={heading}>{item.title} &middot; {work.length} submissions</h2>
+          <h2 className={heading}>{item.title} &middot; {work.length} {work.length === 1 ? "submission" : "submissions"}</h2>
           <p>{item.role} &middot; {item.tasks.length} days</p>
           <button className={secondary} onClick={() => run("Updating...", async () => {
             await api.patch(path + "/" + item._id, { published: !item.published });

@@ -12,6 +12,17 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("aptitude report labels mistakes, skips and worked solutions", async () => {
+    const { Report } = await vite.ssrLoadModule("/src/pages/dashboard/Aptitude.jsx");
+    const attempt = { title: "Placement test", score: 0.75, size: 3, correct: 1, wrong: 1,
+      skipped: 1, answers: [0,1,-1], negative: true, questions: [1,2,3].map(n => ({
+        section: "Quantitative", topic: "Ratios", prompt: "Example " + n, choices: ["25","30","40","50"],
+        correct: 0, explanation: "Divide by four.",
+      })) };
+    const html = renderToStaticMarkup(createElement(Report, { attempt }));
+    for (const text of ["Wrong (1)", "Your answer", "30", "Correct answer", "25", "No answer",
+      "Divide by four.", "Practice Quantitative", "0.75 / 3"]) assert.ok(html.includes(text),text);
+  });
   await t.test("portfolio templates only render selected profile fields", async () => {
     const { default: PortfolioView, themes, fromProfile, publicResume } = await vite.ssrLoadModule("/src/components/dashboard/PortfolioView.jsx");
     const imported = fromProfile({ fullName: "Student", phone: "555-0100", email: "private@example.org",

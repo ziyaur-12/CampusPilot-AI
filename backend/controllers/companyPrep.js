@@ -11,6 +11,7 @@ const tracks = [
   ["Google", "https://www.google.com/about/careers/applications/", "Combinatorics", "Hash tables and complexity", "pairs", "Explain how repeated values affect your algorithm and test cases."],
   ["Amazon", "https://www.amazon.jobs/content/en/how-we-hire", "Data interpretation", "Arrays and sliding windows", "profit", "Describe a time you took ownership of a user problem. What changed?"],
   ["Microsoft", "https://careers.microsoft.com/", "Probability", "Dynamic programming and testing", "segment", "How would you explain your solution to a teammate and handle an all-negative input?"],
+  ["Cognizant", "https://careers.cognizant.com/", "Ratios and data interpretation", "SQL queries and filters", "max", "Explain how you would check a report for missing data."],
 ];
 
 const key = s => s?.trim().toLowerCase();

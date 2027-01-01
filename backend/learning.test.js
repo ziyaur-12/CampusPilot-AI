@@ -1,3 +1,5 @@
+import assessments from "./routes/assessmentRoutes.js";
+import { Attempt } from "./models/Assessment.js";
 import portfolios from "./routes/portfolioRoutes.js";
 import simulations from "./routes/simulationRoutes.js";
 import interviews from "./routes/interviewRoutes.js";
@@ -25,6 +27,7 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
   });
   const app = express();
   app.use(express.json(), cookieParser());
+  app.use("/learning/assessments", assessments);
   app.use("/learning/portfolio", portfolios);
   app.use("/learning/simulations", simulations);
   app.use("/learning/interviews", interviews);
@@ -50,6 +53,64 @@ test("student learning with mock Groq", { skip: process.env.TEST_MONGO !== "1" }
     assert.equal(response.status, 200);
     return response.json();
   }
+
+  await t.test("timed aptitude, private grading, conflicts and recruiter ownership", async () => {
+    const path = "/assessments";
+    const options = { track: "TCS", size: 10, negative: true };
+    const manage = path + "/manage";
+    const start = path + "/start";
+    const other = await User.create({ role: "recruiter", email: "assessment-owner@example.org", fullName: "Other", password: "fixture" });
+    assert.equal((await call(recruiter,path)).status,403);
+    assert.equal((await call(one,manage)).status,403);
+    assert.equal((await call(one,start,{ ...options, size: 11 })).status,400);
+    const a = await json(one,start,options);
+    const url = path + "/" + a._id;
+    assert.equal(a.questions.length,10);
+    assert.equal(a.questions[0].correct,undefined);
+    assert.equal(a.questions[0].explanation,undefined);
+    assert.equal((await call(two,url)).status,404);
+    assert.equal((await call(one,start,options)).status,409);
+    const stored = await Attempt.findById(a._id);
+    const update = { answers: a.answers, flags: a.flags, current: 2, revision: a.revision, submit: false };
+    update.answers[0] = stored.questions[0].correct;
+    update.answers[1] = (stored.questions[1].correct + 1) % 4;
+    update.flags[1] = true;
+    assert.equal((await call(one,url,{ ...update, score: 10 },"PUT")).status,400);
+    const saved = await json(one,url,update,"PUT");
+    assert.equal((await call(one,url,update,"PUT")).status,409);
+    const resumed = (await json(one,path)).active;
+    assert.equal(resumed.current,2);
+    assert.equal(resumed.flags[1],true);
+    assert.equal(resumed.questions[1].correct,undefined);
+    const result = await json(one,url,{ ...update, revision: saved.revision, submit: true },"PUT");
+    assert.deepEqual([result.correct,result.wrong,result.skipped,result.score],[1,1,8,0.75]);
+    assert.ok(result.questions[0].explanation);
+    const stats = await json(one,path);
+    assert.equal(stats.history[0].questions,undefined);
+    assert.equal(stats.topics.reduce((n,q) => n+q.hits,0),1);
+    assert.equal(stats.topics.reduce((n,q) => n+q.skipped,0),8);
+    assert.deepEqual((await json(two,path)).topics,[]);
+    assert.equal((await json(one,url,update,"PUT")).score,0.75);
+    assert.deepEqual((await json(recruiter,manage)).results,[]);
+    const test = await json(recruiter,manage,{ ...options, title: "Placement practice", minutes: 10 });
+    const published = (await json(one,path)).available[0];
+    assert.equal(published.questions,undefined);
+    const selected = { assessment: test._id };
+    const timed = await json(one,start,selected);
+    await Attempt.updateOne({ _id: timed._id },{ expiresAt: new Date(Date.now()-1000) });
+    const late = await json(one,path + "/" + timed._id,update,"PUT");
+    assert.equal(late.skipped,10);
+    assert.equal(late.score,0);
+    assert.equal((await call(one,start,selected)).status,409);
+    assert.equal((await json(one,path)).available.length,0);
+    assert.equal((await json(other,manage)).results.length,0);
+    const results = (await json(recruiter,manage)).results;
+    assert.equal(results.length,1);
+    assert.equal(results[0].answers,undefined);
+    assert.equal((await call(other,manage + "/" + test._id,{},"PATCH")).status,404);
+    await json(recruiter,manage + "/" + test._id,{},"PATCH");
+    assert.equal((await call(two,start,selected)).status,404);
+  });
 
   await t.test("private portfolio draft, selective bio generation, public snapshot and unpublish", async () => {
     const path = "/portfolio";

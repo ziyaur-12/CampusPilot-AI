@@ -29,6 +29,7 @@ export function Track({ track }) {
       </div>
       <progress className="block h-2 w-full accent-teal-400" aria-label="Practice completed" max={6} value={done} />
       <div className="flex flex-wrap gap-4 text-sm font-semibold">
+        <Link className="underline" to={path("aptitude", { company })}>Timed aptitude test</Link>
         <Link className="underline" to={path("jobs", { q: company })}>Search CampusPilot jobs</Link>
         <a className="inline-flex items-center gap-1 underline" href={track.url} target="_blank" rel="noreferrer">
           Official hiring information <ExternalLink size={14} />

@@ -1,3 +1,4 @@
+import { Aptitude, Assessments } from "../pages/dashboard/Aptitude";
 import { PortfolioEditor, PublicPortfolio } from "../pages/dashboard/Portfolio";
 import { Simulations, VerifyCertificate, Assignments } from "../pages/dashboard/Simulations";
 import { Campus, Officer } from "../pages/dashboard/Placement";
@@ -77,6 +78,7 @@ function AppRoutes() {
       <Route element={<RequireAccount role="tpo" />}><Route path="/tpo" element={<Officer />} /></Route>
       <Route element={<RequireAccount role="admin" />}><Route path="/admin" element={<Admin />} /></Route>
       <Route element={<RequireAccount role="recruiter" />}>
+        <Route path="/recruiter/assessments" element={<Assessments />} />
         <Route path="/recruiter/simulations" element={<Assignments />} />
         <Route path="/recruiter" element={<RecruiterDashboard />} />
         <Route path="/recruiter/jobs" element={<RecruiterDashboard managing />} />
@@ -84,6 +86,7 @@ function AppRoutes() {
       </Route>
       <Route element={<RequireAccount role="student" />}>
         <Route path="/dashboard/portfolio" element={<PortfolioEditor />} />
+        <Route path="/dashboard/aptitude" element={<Aptitude />} />
         <Route path="/dashboard/simulations" element={<Simulations />} />
         <Route path="/dashboard/campus" element={<Campus />} />
         <Route path="/dashboard/companies" element={<Companies />} />

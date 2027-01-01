@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 16 - [Portfolio builder](#portfolio-builder)** | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 17 - [Aptitude tests](#aptitude-tests)** | [Portfolio builder](#portfolio-builder) | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
 
 ## What works today
 
@@ -13,6 +13,7 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Job portal | Search and filter listings, save jobs, apply with a PDF, review applications and download submitted resumes as the listing owner. |
 | Application tracking | Status filters, application timelines, interview scheduling, upcoming interviews and private in-app notifications for both roles. |
 | Mock interviews | English Coach, technical, HR and resume practice with optional voice controls, saved answers and question-level feedback. |
+| Aptitude tests | Timed company and section practice, worked solutions, topic history and recruiter assessments. |
 | AI Learning | Role-based skill analysis, weekly plans, company practice, project ideas, mentor chat and scored quizzes. |
 | Admin panel | Account access, recruiter and company verification, listing moderation, application statistics and Groq usage. |
 | Student profile | Photo, career goal, bio, education, skills, projects, experience and professional links. |
@@ -20,6 +21,32 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Aptitude tests
+
+Open [Aptitude tests](http://localhost:5173/dashboard/aptitude) from the student sidebar or follow **Timed aptitude test** from Company prep. This complements the existing five-question AI quiz. No Groq key, credits or external code runner are needed for timed tests.
+
+1. Choose a company, Mixed, or a single section (Quantitative, Reasoning, Verbal or Technical). The preview shows the topics and question counts. Practice sets have 10 questions in 12 minutes or 20 in 24 minutes.
+2. Select an answer, clear it, flag a question for review or jump to any question. Wait for **Saved** before leaving. Reopening the page resumes the same attempt. The server clock keeps running even if the tab closes.
+3. Submit or let time expire. Correct answers earn 1 point, skipped answers earn 0. An optional penalty deducts 0.25 per wrong answer. Flags do not change scoring. If disconnected at expiry, the server grades the last saved answers on the next visit.
+4. Filter the result by wrong, skipped or correct answers. Compare your choice with the key, read the solution, then practice the weakest section. Recent attempts and topic statistics cover the last 30 completed tests. Correct rates include skips in the denominator.
+
+### Company practice sets
+
+The bank contains 80 original MCQ templates, 20 per section, with shuffled choices and numeric variants for selected questions. Some topics repeat by design. These are CampusPilot practice mixes, not verified previous-year papers, full hiring simulations or guarantees of selection. The links below give topic context only. Formats, timing and eligible roles can vary by hiring cycle.
+
+| Track | Examples of included topics | Reference |
+| --- | --- | --- |
+| TCS | Percentages, data interpretation, syllogisms, reading comprehension | [NQT foundation areas](https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring) |
+| Wipro | Ratios, sequencing, workplace writing, grammar | [WILP](https://app.joinsuperset.com/company/wipro/wilp.html), objective practice only |
+| Cognizant | Work rates, weighted averages, data interpretation, state tracking | [PrepInsta](https://prepinsta.com/cognizant/), third-party reference, no game simulation |
+| Google | Complexity, graphs, hash tables, arrays | [Technical internship interview preparation](https://services.google.com/fh/files/misc/preparing_for_google_technical_internship_interviews.pdf) |
+| Microsoft | Testing, trees, binary search, linked lists | [Technical interview guidance](https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing) |
+| Infosys and Amazon | Reasoning and technical practice respectively | CampusPilot selections |
+
+### Recruiter assessments
+
+From [Assessments](http://localhost:5173/recruiter/assessments), a recruiter chooses a title, track, question count, time limit (5–60 minutes) and scoring rule. Publishing draws one fixed paper from the bank for all students. Each student can take it once. Closing a test prevents new starts and lets current participants finish. Refresh results to see names and scores for your own tests. Personal practice stays private. Solutions are available after submission, so use these assessments for practice, not proctored hiring decisions.
 
 ## Portfolio builder
 
@@ -61,7 +88,7 @@ Demo Student,student@example.org,CSE,8.2,0
 
 ## Company preparation
 
-Open [Company prep](http://localhost:5173/dashboard/companies) as a student. Search TCS, Infosys, Wipro, Google, Amazon or Microsoft. The practice tracks and one-minute speaking prompts are CampusPilot exercises. Use each official careers link (checked 31 December 2026) to verify hiring details for the specific opening.
+Open [Company prep](http://localhost:5173/dashboard/companies) as a student. Search TCS, Infosys, Wipro, Google, Amazon, Cognizant or Microsoft. The practice tracks and one-minute speaking prompts are CampusPilot exercises. Use each official careers link (checked 31 December 2026) to verify hiring details for the specific opening.
 
 - Select a task to prefill the company, quiz topic, coding problem or mock type. Choose your target role and generate or submit the activity. Return to Company prep to see updated progress.
 - GET /api/student/companies derives six milestones from the signed-in student's saved work. A retained company roadmap, two graded quizzes with the suggested topics, a perfect submission for the assigned problem, and completed technical and HR mocks count. Quiz and interview scores of zero count as attempts. Progress measures participation, not hiring eligibility.
@@ -282,6 +309,11 @@ All paths below are relative to `/api`. The browser uses an HTTP-only session co
 
 | Method | Path | Access |
 | --- | --- | --- |
+| GET | `/assessments` | Student tracks, open tests, active attempt, history and topic breakdown |
+| POST | `/assessments/start` | Start private practice or a published test |
+| GET, PUT | `/assessments/:id` | Student owner only. Read, save or submit a revision. Solutions appear after grading. |
+| GET, POST | `/assessments/manage` | Recruiter tests and scores, publish a new test |
+| PATCH | `/assessments/manage/:id` | Publishing recruiter closes new entries |
 | GET | `/admin/overview` | Admin platform metrics and aggregated AI usage |
 | GET | `/admin/users`, `/admin/jobs` | Admin search and filters, 15 records per page |
 | PATCH | `/admin/users/:id`, `/admin/jobs/:id` | Admin only. Include the displayed record's updatedAt for conflict detection. |
@@ -334,6 +366,8 @@ $env:TEST_MONGO = "1"
 try { npm test --prefix backend } finally { Remove-Item Env:TEST_MONGO }
 ```
 
+Aptitude tests check paper sizes, topic coverage, answer shuffling, grading, timeouts, saved progress, attempt limits, role isolation and report labels.
+
 Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. Interview tests cover ownership, resuming sessions, stale edits, grading retries, report rendering and the typed fallback. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all five templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
 ## Roadmap
@@ -357,5 +391,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates | Complete |
 | 15 | GitHub profile analysis | Deferred |
 | 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates | Complete |
+| 17 | Timed aptitude practice, company sets, solution review, topic statistics and recruiter tests | Complete |
 | Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

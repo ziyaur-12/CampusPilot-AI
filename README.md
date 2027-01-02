@@ -394,5 +394,6 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 15 | GitHub profile analysis | Deferred |
 | 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates | Complete |
 | 17 | Timed aptitude practice, company sets, solution review, topic statistics and recruiter tests | Complete |
+| 18 | AI group discussion practice | Skipped |
 | Deferred | Local Docker runner for additional coding languages | After remaining phases |
 | Future | End-to-end testing, responsive review and deployment | Next |

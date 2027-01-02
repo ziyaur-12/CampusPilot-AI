@@ -12,6 +12,34 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("student dashboard preview comes before the public Arya placement snapshot", async () => {
+    const { default: LandingPage } = await vite.ssrLoadModule("/src/pages/public/LandingPage.jsx");
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(LandingPage)));
+    const start = html.indexOf('id="placements"');
+    assert.ok(start > 0 && html.includes('href="#placements"'));
+    const hero = html.slice(0,start);
+    for (const label of ["Dashboard Preview", "ATS Score", "Matched Jobs", "Mock Interviews", "Profile"]) {
+      assert.ok(hero.includes(label), label);
+    }
+    const preview = html.slice(start,html.indexOf("</section>",start));
+    for (const label of ["Arya College", "Placement session", "Eligible branch", "Package distribution",
+      "Flipkart", "₹32 LPA", "https://www.aryacollege.in/placement-session-2026-27"]) {
+      assert.ok(preview.includes(label), label);
+    }
+  });
+  await t.test("Arya snapshot preserves repeat visits and branch eligibility", async () => {
+    const { default: sessions } = await vite.ssrLoadModule("/src/assets/aryaPlacements.json");
+    for (const { session, drives, source } of sessions) {
+      assert.equal(source, "https://www.aryacollege.in/placement-session-" + session);
+      for (const drive of drives) {
+        assert.ok(drive.company && drive.date && drive.lpa > 0 && drive.branches.length);
+      }
+    }
+    assert.deepEqual(sessions.map(({ session, drives }) => [
+      session, drives.length, new Set(drives.map(d => d.company)).size,
+      drives.filter(d => d.branches.includes("CSE")).length,
+    ]), [["2026-27",40,40,29], ["2025-26",85,84,61]]);
+  });
   await t.test("recruiter links preserve the intended page and offer students the matching view", async () => {
     const { default: AppRoutes } = await vite.ssrLoadModule("/src/routes/AppRoutes.jsx");
     const { AuthContext } = await vite.ssrLoadModule("/src/context/AuthContext.jsx");

@@ -1,3 +1,4 @@
+import CollegePlacements from "../../components/public/CollegePlacements";
 import Navbar from "../../components/common/Navbar";
 import HeroSection from "../../components/public/HeroSection";
 import TrustedCompanies from "../../components/public/TrustedCompanies";
@@ -9,6 +10,7 @@ function LandingPage() {
     <>
       <Navbar />
       <HeroSection />
+      <CollegePlacements />
       <TrustedCompanies />
       <FeaturesSection />
       <Footer />

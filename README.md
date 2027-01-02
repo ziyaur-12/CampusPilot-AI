@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 17 - [Aptitude tests](#aptitude-tests)** | [Portfolio builder](#portfolio-builder) | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Release history](#release-history)
+**Phase 18 - [Campus placements](#campus-placements)** | [Aptitude tests](#aptitude-tests) | [Portfolio builder](#portfolio-builder) | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Release history](#release-history)
 
 ## What works today
 
@@ -21,6 +21,14 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 | Resume analysis | PDF text extraction, AI-generated ATS estimate, skills, strengths and improvement suggestions. |
 | Job matching | Compare a resume with a pasted job description to see matching skills, gaps and recommendations. |
 | Resume builder | Profile import, autosave, Groq writing suggestions, live preview, five single-column templates, job matching, version history and LaTeX export. |
+
+## Campus placements
+
+Open the [homepage](http://localhost:5173/#placements) and scroll past the student dashboard preview. The **Campus placements** section covers Arya College of Engineering & IT, Jaipur. Choose a session and eligible branch to compare companies, package ranges and the five highest listed packages. Select **View all** to search the matching drives and check visit dates and branch eligibility.
+
+The public preview uses a local snapshot of the college's [2026–27 listings](https://www.aryacollege.in/placement-session-2026-27) and [2025–26 listings](https://www.aryacollege.in/placement-session-2025-26), checked on 2 January 2027. The two lists contain 40 and 85 entries respectively. Each company name counts once per filter, even when it has multiple drives. Package amounts are listed in lakhs of rupees per year. The figures describe recruitment opportunities and do not measure selections or salaries received.
+
+The snapshot is independent of student profiles and private placement office records. To refresh it, check the session pages, update the listings and source URLs in [aryaPlacements.json](frontend/src/assets/aryaPlacements.json), and revise the snapshot date and counts. The site does not fetch college data at runtime.
 
 ## Aptitude tests
 
@@ -393,3 +401,4 @@ Integration tests create and remove isolated temporary databases. They cover lis
 | 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates |
 | 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates |
 | 17 | Timed aptitude practice, company sets, solution review, topic statistics and recruiter tests |
+| 18 | Arya College placement preview with session and branch filters, package distribution and searchable company listings |

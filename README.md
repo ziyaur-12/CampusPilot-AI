@@ -2,7 +2,7 @@
 
 CampusPilot AI helps students prepare for placements. Students can build a profile, create or upload a PDF resume, get feedback from Groq, and compare their skills with a job description. Recruiters can manage a company profile and hiring preferences in a private dashboard. Recruiters can publish jobs and review applicants. Students can search, save and apply to listings.
 
-**Phase 17 - [Aptitude tests](#aptitude-tests)** | [Portfolio builder](#portfolio-builder) | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Roadmap](#roadmap)
+**Phase 17 - [Aptitude tests](#aptitude-tests)** | [Portfolio builder](#portfolio-builder) | [Virtual job simulations](#virtual-job-simulations) · [Quick start](#quick-start) · [Try the student workflow](#try-the-student-workflow) · [Recruiter setup](#recruiter-setup) · [Job portal](#job-portal) · [Application tracking](#application-tracking) · [AI Learning](#ai-learning) · [Mock interviews](#mock-interviews) · [Admin panel](#admin-panel) · [API](#api) · [Testing](#testing) · [Release history](#release-history)
 
 ## What works today
 
@@ -94,7 +94,7 @@ Open [Company prep](http://localhost:5173/dashboard/companies) as a student. Sea
 
 - Select a task to prefill the company, quiz topic, coding problem or mock type. Choose your target role and generate or submit the activity. Return to Company prep to see updated progress.
 - GET /api/student/companies derives six milestones from the signed-in student's saved work. A retained company roadmap, two graded quizzes with the suggested topics, a perfect submission for the assigned problem, and completed technical and HR mocks count. Quiz and interview scores of zero count as attempts. Progress measures participation, not hiring eligibility.
-- The latest matching results are shown across roles. Quiz history is limited to 200 recent submissions, so older milestones may drop off. AI generation requires Groq. Coding practice works with local JavaScript while the Docker setup is deferred.
+- The latest matching results are shown across roles. Quiz history is limited to 200 recent submissions, so older milestones may drop off. AI generation requires Groq. JavaScript runs locally. For C, C++, Java and Python, see [Judge0 setup](#coding-playground).
 
 ## Coding playground
 
@@ -372,28 +372,24 @@ Aptitude tests check paper sizes, topic coverage, answer shuffling, grading, tim
 
 Integration tests create and remove isolated temporary databases. They cover listing ownership, job search, duplicate submissions, deadlines, concurrent status changes, interview updates, notification isolation, PDF downloads, profile persistence, validation, dashboard metrics, recruiter logo updates and isolation between accounts. Learning tests cover private chat context, plan persistence, malformed AI responses and quiz grading. Interview tests cover ownership, resuming sessions, stale edits, grading retries, report rendering and the typed fallback. The tests use sample scores and mocked Groq responses. The frontend tests render empty and saved recruiter profiles, check student profile import and use the backend PDF parser to read multi-page exports from all five templates. GitHub Actions runs the tests with MongoDB and builds the frontend on pushes and pull requests to `main`.
 
-## Roadmap
+## Release history
 
-| Phase | Scope | Status |
-| --- | --- | --- |
-| 1 | Authentication, role checks and resume ownership | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/2f78533) |
-| 2 | Student profile and dynamic dashboard | [Complete](https://github.com/ziyaur-12/CampusPilot-AI/commit/b1bc929) |
-| 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export | Complete |
-| 4 | Recruiter dashboard and company profiles | Complete |
-| 5 | Job posting, search and applications | Complete |
-| 6 | Application tracking and notifications | Complete |
-| 7 | AI learning and career guidance | Complete |
-| 8 | Mock interviews and assessments | Complete |
-| 9 | Admin panel | Complete |
-| 9.5 | LaTeX resume builder and version history | Complete |
-| 10 | Placement readiness dashboard | Complete |
-| 11 | Coding playground, daily challenges, AI hints and readiness | JavaScript local, other languages require Judge0 |
-| 12 | Company preparation and saved practice progress | Complete |
-| 13 | Placement office, student verification, campus drives and reports | Complete |
-| 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates | Complete |
-| 15 | GitHub profile analysis | Deferred |
-| 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates | Complete |
-| 17 | Timed aptitude practice, company sets, solution review, topic statistics and recruiter tests | Complete |
-| 18 | AI group discussion practice | Skipped |
-| Deferred | Local Docker runner for additional coding languages | After remaining phases |
-| Future | End-to-end testing, responsive review and deployment | Next |
+| Phase | Features |
+| --- | --- |
+| [1](https://github.com/ziyaur-12/CampusPilot-AI/commit/2f78533) | Authentication, role checks and resume ownership |
+| [2](https://github.com/ziyaur-12/CampusPilot-AI/commit/b1bc929) | Student profile and dynamic dashboard |
+| 3 | Profile import, AI-assisted resume writing, saved drafts, templates and PDF export |
+| 4 | Recruiter dashboard and company profiles |
+| 5 | Job posting, search and applications |
+| 6 | Application tracking and notifications |
+| 7 | AI learning and career guidance |
+| 8 | Mock interviews and assessments |
+| 9 | Admin panel |
+| 9.5 | LaTeX resume builder and version history |
+| 10 | Placement readiness dashboard |
+| 11 | Coding playground with local JavaScript, daily challenges, AI hints and readiness scores |
+| 12 | Company preparation and saved practice progress |
+| 13 | Placement office, student verification, campus drives and reports |
+| 14 | Virtual job simulations, recruiter assignments, AI feedback and QR certificates |
+| 16 | Portfolio editor, Groq bio, publishing, QR and visitor estimates |
+| 17 | Timed aptitude practice, company sets, solution review, topic statistics and recruiter tests |

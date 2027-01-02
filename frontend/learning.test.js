@@ -27,6 +27,26 @@ test("learning views", async t => {
       assert.ok(preview.includes(label), label);
     }
   });
+  await t.test("company cards rank distinct Arya listings and link to the matching college session", async () => {
+    const { default: Companies, companySummary } = await vite.ssrLoadModule("/src/components/public/TrustedCompanies.jsx");
+    const { companies, visits } = companySummary("Both sessions");
+    assert.equal(visits,125);
+    assert.equal(companies.length,111);
+    assert.equal(new Set(companies.map(row => row.company)).size,111);
+    assert.ok(companies.every((row,i) => !i || row.lpa <= companies[i-1].lpa));
+    assert.equal(companies[0].company,"Flipkart");
+    assert.equal(companies[0].session,"2026-27");
+    assert.equal(companySummary("2026-27").companies.length,40);
+    const previous = companySummary("2025-26");
+    assert.equal(previous.companies.length,84);
+    assert.equal(previous.companies.find(row => row.company === "WyreFlow Technologies").lpa,9);
+    const html = renderToStaticMarkup(createElement(Companies));
+    assert.equal((html.match(/<li\b/g) || []).length,8);
+    for (const row of companies.slice(0,8)) {
+      assert.ok(html.includes(row.company) && html.includes('href="' + row.source + '"'));
+    }
+    assert.doesNotMatch(html,/Placement Success Rate|Registered Students|Trusted Companies/);
+  });
   await t.test("Arya snapshot preserves repeat visits and branch eligibility", async () => {
     const { default: sessions } = await vite.ssrLoadModule("/src/assets/aryaPlacements.json");
     for (const { session, drives, source } of sessions) {

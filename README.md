@@ -28,6 +28,8 @@ Open the [homepage](http://localhost:5173/#placements) and scroll past the stude
 
 The public preview uses a local snapshot of the college's [2026–27 listings](https://www.aryacollege.in/placement-session-2026-27) and [2025–26 listings](https://www.aryacollege.in/placement-session-2025-26), checked on 2 January 2027. The two lists contain 40 and 85 entries respectively. Each company name counts once per filter, even when it has multiple drives. Package amounts are listed in lakhs of rupees per year. The figures describe recruitment opportunities and do not measure selections or salaries received.
 
+The [Companies section](http://localhost:5173/#companies) ranks companies by their highest listed package for one or both sessions. It starts with eight companies. Select **Show more companies** to see the next eight. Each card links to the college's session page for that listing. Equal packages for the same company use the newer session. The summary counts distinct company names, drive listings and companies listing at least ₹10 LPA. These are historical records, not current job openings.
+
 The snapshot is independent of student profiles and private placement office records. To refresh it, check the session pages, update the listings and source URLs in [aryaPlacements.json](frontend/src/assets/aryaPlacements.json), and revise the snapshot date and counts. The site does not fetch college data at runtime.
 
 ## Aptitude tests

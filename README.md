@@ -24,6 +24,8 @@ CampusPilot AI helps students prepare for placements. Students can build a profi
 
 ## Campus placements
 
+Select **CampusPilot AI** in the homepage header to return to the top of the page and the student dashboard preview.
+
 Open the [homepage](http://localhost:5173/#placements) and scroll past the student dashboard preview. The **Campus placements** section covers Arya College of Engineering & IT, Jaipur. Choose a session and eligible branch to compare companies, package ranges and the five highest listed packages. Select **View all** to search the matching drives and check visit dates and branch eligibility.
 
 The public preview uses a local snapshot of the college's [2026–27 listings](https://www.aryacollege.in/placement-session-2026-27) and [2025–26 listings](https://www.aryacollege.in/placement-session-2025-26), checked on 2 January 2027. The two lists contain 40 and 85 entries respectively. Each company name counts once per filter, even when it has multiple drives. Package amounts are listed in lakhs of rupees per year. The figures describe recruitment opportunities and do not measure selections or salaries received.

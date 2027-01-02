@@ -5,7 +5,14 @@ function Navbar() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-3 sm:px-6">
         {/* Logo */}
-        <Link to="/" className="text-lg font-extrabold tracking-tight min-[380px]:text-xl sm:text-3xl md:text-2xl lg:text-4xl">
+        <Link
+          to="/"
+          onClick={(event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            window.scrollTo(0, 0);
+          }}
+          className="text-lg font-extrabold tracking-tight min-[380px]:text-xl sm:text-3xl md:text-2xl lg:text-4xl"
+        >
           <span className="bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
             CampusPilot AI
           </span>

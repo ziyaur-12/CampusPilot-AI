@@ -4,10 +4,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { loginUser } from "../../services/authService";
 import { useAuth } from "../../hooks/useAuth";
+import { recruiterDestination } from "../../routes/recruiterDestination";
 
 function LoginForm() {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const page = recruiterDestination(state?.recruiterPath);
 
   const { setUser } = useAuth();
   const [formData, setFormData] = useState({
@@ -45,7 +47,7 @@ const handleSubmit = async (e) => {
       setUser(res.data.user);
 
       const home = res.data.user.role === "student" ? "/dashboard" : "/account";
-      navigate(state?.assignments ? "/recruiter/simulations" : home, { replace: true });
+      navigate(page?.path ?? home, { replace: true });
     }
 
   } catch (error) {
@@ -64,8 +66,8 @@ const handleSubmit = async (e) => {
       onSubmit={handleSubmit}
       className="space-y-6"
     >
-      {state?.assignments && <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
-        Sign in with your recruiter account to open assignments.
+      {page && <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-900">
+        Sign in with your recruiter account to open {page.title}.
       </p>}
       {errorMessage && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>}
       {/* Email */}
@@ -119,7 +121,7 @@ const handleSubmit = async (e) => {
       <p className="text-center text-slate-600">
         Don't have an account?{" "}
         <Link
-          to="/register" state={{ assignments: state?.assignments }}
+          to="/register" state={{ recruiterPath: page?.path }}
           className="font-semibold text-blue-600 hover:underline"
         >
           Register

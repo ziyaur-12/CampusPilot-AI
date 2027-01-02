@@ -2,13 +2,15 @@ import PasswordField from "./PasswordField";
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { registerUser } from "../../services/authService";
+import { recruiterDestination } from "../../routes/recruiterDestination";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const page = recruiterDestination(state?.recruiterPath);
 
   const [formData, setFormData] = useState({
-    role: state?.assignments ? "recruiter" : "student",
+    role: page ? "recruiter" : "student",
     fullName: "",
     email: "",
     password: "",
@@ -47,7 +49,7 @@ export default function RegisterForm() {
 
       alert(res.data.message);
 
-      navigate("/login", { state: { assignments: state?.assignments, registeredEmail: res.data.user.email } });
+      navigate("/login", { state: { recruiterPath: page?.path, registeredEmail: res.data.user.email } });
 
     } catch (error) {
       setErrorMessage(error.response?.data?.message ||
@@ -124,7 +126,7 @@ export default function RegisterForm() {
       <p className="text-center">
         Already have an account?{" "}
         <Link
-          to="/login"
+          to="/login" state={{ recruiterPath: page?.path }}
           className="text-blue-600 font-semibold"
         >
           Login

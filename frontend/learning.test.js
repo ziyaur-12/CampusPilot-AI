@@ -12,6 +12,28 @@ test("learning views", async t => {
     optimizeDeps: { noDiscovery: true }, appType: "custom",
   });
   t.after(() => vite.close());
+  await t.test("recruiter links preserve the intended page and offer students the matching view", async () => {
+    const { default: AppRoutes } = await vite.ssrLoadModule("/src/routes/AppRoutes.jsx");
+    const { AuthContext } = await vite.ssrLoadModule("/src/context/AuthContext.jsx");
+    const render = (pathname, role, recruiterPath) => renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: [{ pathname, state: { recruiterPath } }] },
+        createElement(AuthContext.Provider, { value: { user: role ? { role } : null, loading: false } },
+          createElement(AppRoutes))));
+    for (const [path, title, alternate] of [
+      ["/recruiter/assessments", "Assessments", "/dashboard/aptitude"],
+      ["/recruiter/simulations", "Assignments", "/dashboard/simulations"],
+    ]) {
+      const student = render(path + "/", "student");
+      assert.match(student, /Recruiter account required/);
+      assert.ok(student.includes(alternate));
+      assert.match(student, /Sign in as recruiter/);
+      assert.ok(render("/login", null, path).includes("open " + title));
+      assert.match(render("/register", null, path), /value="recruiter" selected/);
+      assert.ok(render(path, "recruiter").toLowerCase().includes(title.toLowerCase()));
+    }
+    assert.doesNotMatch(render("/login", null, "https://example.org"), /Sign in with your recruiter account/);
+    assert.match(render("/register"), /value="student" selected/);
+  });
   await t.test("aptitude report labels mistakes, skips and worked solutions", async () => {
     const { Report } = await vite.ssrLoadModule("/src/pages/dashboard/Aptitude.jsx");
     const attempt = { title: "Placement test", score: 0.75, size: 3, correct: 1, wrong: 1,

@@ -10,6 +10,7 @@ import Interviews from "../pages/dashboard/Interviews";
 import Learning from "../pages/dashboard/Learning";
 import InboxProvider from "../context/InboxContext";
 import { useAuth } from "../hooks/useAuth";
+import { recruiterDestination } from "./recruiterDestination";
 import RecruiterDashboard from "../pages/dashboard/RecruiterDashboard";
 import AccountHome from "../pages/dashboard/AccountHome";
 import DashboardLayout from "../layouts/DashboardLayout";
@@ -31,26 +32,26 @@ import ResumeBuilder from "../pages/dashboard/ResumeBuilder";
 function RequireAccount({ role }) {
   const { user, loading } = useAuth();
   const { pathname } = useLocation();
-  const assignments = pathname.replace(/\/$/, "") === "/recruiter/simulations";
+  const page = recruiterDestination(pathname);
   if (loading) return <p role="status" className="p-6">Checking your session...</p>;
-  if (!user) return <Navigate to="/login" state={{ assignments }} replace />;
-  if (assignments && user.role !== "recruiter") return <AssignmentAccess role={user.role} />;
+  if (!user) return <Navigate to="/login" state={{ recruiterPath: page?.path }} replace />;
+  if (page && user.role !== "recruiter") return <RecruiterAccess role={user.role} page={page} />;
   if (role && user.role !== role) return <Navigate to="/account" replace />;
   return ["student", "recruiter"].includes(role) ? <InboxProvider key={user._id || user.id} role={role}><Outlet /></InboxProvider> : <Outlet />;
 }
 
-export function AssignmentAccess({ role }) {
+function RecruiterAccess({ role, page }) {
   const student = role === "student";
   return <main className="grid min-h-screen place-items-center bg-slate-100 px-5">
     <section className="max-w-lg space-y-5 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-      <p className="font-semibold text-violet-700">CampusPilot AI &middot; Assignments</p>
+      <p className="font-semibold text-violet-700">CampusPilot AI &middot; {page.title}</p>
       <h1 className="text-2xl font-bold text-slate-900">Recruiter account required</h1>
-      <p className="text-slate-700">You are signed in as {role}. Only recruiters can publish assignments and review submissions.</p>
+      <p className="text-slate-700">You are signed in as {role}. {page.description}</p>
       <div className="flex flex-wrap gap-3">
         <Link className="rounded-lg bg-violet-700 px-4 py-3 text-sm font-semibold text-white"
-          to={student ? "/dashboard/simulations" : "/account"}>{student ? "View student simulations" : "My dashboard"}</Link>
+          to={student ? page.studentPath : "/account"}>{student ? page.studentLabel : "My dashboard"}</Link>
         <Link className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold"
-          to="/login" state={{ assignments: true }}>Sign in as recruiter</Link>
+          to="/login" state={{ recruiterPath: page.path }}>Sign in as recruiter</Link>
       </div>
       <p className="text-sm text-slate-600">Signing in with another account changes your session in this browser. Save your work first.</p>
     </section>

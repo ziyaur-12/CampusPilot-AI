@@ -46,6 +46,8 @@ The bank contains 80 original MCQ templates, 20 per section, with shuffled choic
 
 ### Recruiter assessments
 
+Open **Recruiter dashboard → Assessments** or use the [direct link](http://localhost:5173/recruiter/assessments). Login and registration preserve the destination. If you are signed in as a student, choose **View student aptitude tests** to take a published test or **Sign in as recruiter** to manage tests with a recruiter account. Switching accounts changes the browser session.
+
 From [Assessments](http://localhost:5173/recruiter/assessments), a recruiter chooses a title, track, question count, time limit (5–60 minutes) and scoring rule. Publishing draws one fixed paper from the bank for all students. Each student can take it once. Closing a test prevents new starts and lets current participants finish. Refresh results to see names and scores for your own tests. Personal practice stays private. Solutions are available after submission, so use these assessments for practice, not proctored hiring decisions.
 
 ## Portfolio builder
